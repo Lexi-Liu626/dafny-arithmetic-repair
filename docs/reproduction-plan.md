@@ -92,3 +92,21 @@ These are candidates to verify against the paper, not yet the final metric speci
 2. Complete paper-notes.md with page/section references.
 3. Set up Dafny and record the version.
 4. Agree on module interfaces before parallel implementation.
+
+
+## 8. Public reference implementation discovered
+
+The authors' publication page links to a public implementation repository:
+
+- https://github.com/VeriFixer/APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs
+
+Its README describes a C# / Dafny-based tool, a DafnyBench data-preparation workflow, shell scripts, and Jupyter notebooks. It documents dependencies including Dafny, Z3, Python, and (for its described workflow) Rider / LM Studio. Treat this repository as the primary implementation reference to inspect before writing a new implementation.
+
+Important next audit:
+- Check the repository license before copying or adapting code.
+- Inspect its source structure and identify the actual entry point.
+- Compare the checked-out code with the paper's final method and reported experiments.
+- Confirm which dependencies and paths are outdated or Windows-specific.
+- Do not assume the README's model names or commands exactly match the final paper without checking source and paper versions.
+
+A reproduction may be more faithful and efficient by first building and running the authors' artifact, then making clearly documented adaptations (for example, changing the model endpoint) rather than reimplementing everything from scratch.
