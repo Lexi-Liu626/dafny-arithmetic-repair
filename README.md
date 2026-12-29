@@ -1,44 +1,72 @@
-# Dafny Arithmetic Error Repair
+# Dafny 算术错误自动修复复现项目
 
-A course reproduction project for the paper:
+本仓库用于课程论文复现，研究如何结合形式化规格、霍尔逻辑（Hoare Logic）和大语言模型（LLM），定位并修复 Dafny 程序中的算术错误。
 
-**Specification-Guided Repair of Arithmetic Errors in Dafny Programs using LLMs**
+## 论文信息
 
-- Authors: Valentina Wu, Alexandra Mendes, Alexandre Abreu
-- Preprint: https://arxiv.org/abs/2507.03659
-- Project status: planning and environment setup
+- **论文标题：** Specification-Guided Repair of Arithmetic Errors in Dafny Programs using LLMs
+- **中文暂译：** 基于规格引导的 Dafny 程序算术错误修复
+- **作者：** Valentina Wu、Alexandra Mendes、Alexandre Abreu
+- **预印本：** https://arxiv.org/abs/2507.03659
+- **正式出版信息：** SEFM 2025，DOI：[10.1007/978-3-032-10444-1_16](https://doi.org/10.1007/978-3-032-10444-1_16)
 
-## Goal
+## 一、项目目标
 
-Reproduce the paper's specification-guided workflow for localizing and repairing arithmetic bugs in Dafny programs, using formal specifications and an LLM-generated repair candidate, with the Dafny verifier deciding whether a candidate is acceptable.
+尝试复现论文提出的自动程序修复（Automated Program Repair，APR）方法。该方法以 Dafny 程序及其形式化规格为基础，通过程序状态推理和故障定位确定可疑语句，再利用大语言模型生成候选修复，最后调用 Dafny 验证器检查修复结果。
 
-## Current status
+本项目重点关注以下环节：
 
-- [x] GitHub repository created
-- [x] Initial project documentation scaffolded
-- [ ] Read the full paper and extract implementation details
-- [ ] Set up and record the Dafny toolchain
-- [ ] Obtain and inspect the benchmark / source artifacts
-- [ ] Implement fault localization
-- [ ] Implement LLM repair generation
-- [ ] Integrate verifier-in-the-loop validation
-- [ ] Run experiments and compare results
+1. **程序与规格分析：** 理解 Dafny 程序、前置条件、后置条件和循环不变式。
+2. **故障定位：** 根据霍尔逻辑分析语句执行前后的程序状态，识别可疑语句。
+3. **候选修复生成：** 将必要的程序上下文和可疑语句提供给大语言模型，生成修复候选。
+4. **形式化验证：** 将候选修复应用到程序中，并使用 Dafny 验证器检查其是否满足规格。
+5. **实验评估：** 在论文使用的数据集和实验设置基础上，评估故障定位与修复效果。
 
-## Repository layout
+> 注意：形式化验证只能说明程序满足给定规格；它依赖规格本身正确且充分。本项目需要区分“通过验证”和“符合真实预期行为”。
 
-    docs/          paper notes, reproduction plan, team responsibilities
-    src/           implementation
-    examples/      small manually checked Dafny examples
-    tests/         unit and integration tests
-    experiments/   experiment scripts and configurations
-    results/       generated results (do not commit secrets or private data)
+## 二、当前进度
 
-## Reproduction principles
+- [x] 创建 GitHub 项目仓库
+- [x] 建立初始项目文档
+- [ ] 阅读论文全文并整理方法细节
+- [ ] 检查作者是否公开源代码、数据集及实验制品
+- [ ] 搭建 Dafny 开发与验证环境
+- [ ] 运行作者提供的原始实现或最小示例
+- [ ] 梳理并实现故障定位流程
+- [ ] 梳理并实现大语言模型修复流程
+- [ ] 集成 Dafny 验证器
+- [ ] 开展实验并整理结果
 
-1. Separate facts explicitly stated in the paper from our implementation assumptions.
-2. Do not claim exact reproduction unless the benchmark, model settings, and evaluation protocol have been checked against the paper.
-3. Keep API keys and credentials out of Git.
-4. Use branches and pull requests; do not have multiple agents edit the same files concurrently.
-5. Record tool versions, model identifiers, prompts, random seeds (when applicable), and failures.
+## 三、仓库目录规划
 
-See docs/reproduction-plan.md and docs/team-responsibilities.md.
+```text
+dafny-arithmetic-repair/
+├── README.md                 # 项目说明
+├── docs/                     # 论文阅读笔记与复现方案
+│   ├── paper-notes.md        # 论文阅读笔记
+│   └── reproduction-plan.md  # 复现计划
+├── src/                      # 项目实现代码
+├── examples/                 # Dafny 示例程序
+├── tests/                    # 测试代码
+├── experiments/              # 实验脚本与配置
+└── results/                  # 实验结果
+```
+
+以上是计划采用的目录结构，后续会根据作者原始代码的实际组织方式和复现需求调整。
+
+## 四、复现原则
+
+1. **以论文为依据：** 核心算法、实验设置和评价指标应尽量与论文保持一致。
+2. **先检查原始实现：** 如果作者公开了代码和实验制品，优先分析并尝试运行，避免在不了解原方法的情况下重复造轮子。
+3. **明确区分复现与改进：** 对模型、数据集、参数或实现方式所做的改动，都需要单独记录，不能将改进实验直接描述为原论文结果。
+4. **保证实验可追溯：** 记录工具版本、模型名称与版本、提示词、运行参数、验证日志和实验结果。
+5. **保护密钥：** API Key、访问令牌和其他凭据不得提交到 GitHub；本地配置文件应加入忽略规则。
+6. **谨慎解释验证结果：** Dafny 验证通过代表满足当前形式化规格，不自动等同于修复符合所有真实需求。
+
+## 五、相关资料
+
+- [论文预印本（arXiv）](https://arxiv.org/abs/2507.03659)
+- [论文正式出版 DOI](https://doi.org/10.1007/978-3-032-10444-1_16)
+- [作者公开实现仓库（待检查）](https://github.com/VeriFixer/APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs)
+- [Dafny 官方网站](https://dafny.org/)
+- [Dafny 官方文档](https://dafny.org/dafny/)
