@@ -70,3 +70,7 @@ dafny-arithmetic-repair/
 - [作者公开实现仓库（待检查）](https://github.com/VeriFixer/APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs)
 - [Dafny 官方网站](https://dafny.org/)
 - [Dafny 官方文档](https://dafny.org/dafny/)
+
+## 六、团队分工
+
+项目成员的模块职责、共同任务与协作阶段见：[团队分工说明](docs/team-responsibilities.md)。
