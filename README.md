@@ -29,30 +29,56 @@
 - [x] 创建 GitHub 项目仓库
 - [x] 建立初始项目文档
 - [ ] 阅读论文全文并整理方法细节
-- [ ] 检查作者是否公开源代码、数据集及实验制品
-- [ ] 搭建 Dafny 开发与验证环境
-- [ ] 运行作者提供的原始实现或最小示例
-- [ ] 梳理并实现故障定位流程
+- [x] 检查作者是否公开源代码、数据集及实验制品（已定位到作者实现仓库，见第五节）
+- [x] 搭建 Dafny 开发与验证环境（Dafny 4.4.0 + Z3 4.12.1，见 `docs/environment-setup.md`）
+- [x] 运行作者提供的原始实现或最小示例（3 个最小样例已验证，见 `examples/`）
+- [ ] 梳理并实现故障定位流程（进行中：已跑通作者实现的可疑行输出，待整理状态计算细节）
 - [ ] 梳理并实现大语言模型修复流程
 - [ ] 集成 Dafny 验证器
 - [ ] 开展实验并整理结果
+
+### 环境与验证基线（Stage 0 / Stage 1 已完成）
+
+| 项目 | 结论 |
+|---|---|
+| 版本 | Dafny 4.4.0（由作者源码编译）、Z3 4.12.1、Boogie 3.0.11、.NET SDK 8.0.408 |
+| 运行方式 | 目标框架 net6.0，本机仅有 8.0 运行时，靠 `DOTNET_ROLL_FORWARD=LatestMajor` 运行 |
+| 验证基线 | `examples/listing-1.1-example.dfy`、`examples/abs-ok.dfy` 通过；`examples/listing-1.2-abs-bug.dfy` 在第 10 行报后置条件失败 |
+| 故障定位 | 已跑通：`results/faultloc/abs-bug-suspicious-lines.txt` = `10`，与人工判断的 bug 行一致 |
+| 必要适配 | 上游 `APR.cs:42` 无条件构造 GPT-4o，无 API Key 即崩溃，导致故障定位无法运行；已用 `patches/0001-apr-local-adapter.patch` 增加开关（不改算法） |
+
+细节、四个构建问题与处置方式见 [`docs/environment-setup.md`](docs/environment-setup.md)。
 
 ## 三、仓库目录规划
 
 ```text
 dafny-arithmetic-repair/
 ├── README.md                 # 项目说明
-├── docs/                     # 论文阅读笔记与复现方案
+├── docs/                     # 论文阅读笔记、复现方案与环境记录
 │   ├── paper-notes.md        # 论文阅读笔记
-│   └── reproduction-plan.md  # 复现计划
-├── src/                      # 项目实现代码
+│   ├── reproduction-plan.md  # 复现计划
+│   ├── team-responsibilities.md   # 团队分工
+│   └── environment-setup.md  # 环境搭建与验证基线记录
+├── patches/                  # 对作者原始实现的本地适配补丁
+│   └── 0001-apr-local-adapter.patch
+├── scripts/                  # 环境搭建与运行脚本
+│   ├── setup-dafny.ps1       # 一键：下 Z3 → 绕过 Gradle → restore → build
+│   ├── run-dafny.cmd         # 普通验证
+│   └── run-faultloc.cmd      # 只跑验证 + 故障定位（跳过 LLM）
+├── src/                      # 项目实现代码（后续阶段）
 ├── examples/                 # Dafny 示例程序
+│   ├── listing-1.1-example.dfy    # 论文 Listing 1.1，验证通过
+│   ├── abs-ok.dfy                 # abs 正确实现
+│   └── listing-1.2-abs-bug.dfy    # 论文 Listing 1.2，验证失败
 ├── tests/                    # 测试代码
 ├── experiments/              # 实验脚本与配置
 └── results/                  # 实验结果
+    └── faultloc/             # 故障定位输出
+        ├── abs-bug-suspicious-lines.txt   # 可疑行 = 10
+        └── abs-bug-check-lemmas.dfy       # 自动生成的 check_i lemma
 ```
 
-以上是计划采用的目录结构，后续会根据作者原始代码的实际组织方式和复现需求调整。
+以上为当前实际结构与后续规划。作者的完整实现（`dafny/`、`dataset/` 等，共约 4.9 万个文件）不入库，按第五节的上游地址克隆后套用 `patches/` 中的补丁即可复现。
 
 ## 四、复现原则
 
@@ -67,7 +93,7 @@ dafny-arithmetic-repair/
 
 - [论文预印本（arXiv）](https://arxiv.org/abs/2507.03659)
 - [论文正式出版 DOI](https://doi.org/10.1007/978-3-032-10444-1_16)
-- [作者公开实现仓库（待检查）](https://github.com/VeriFixer/APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs)
+- [作者公开实现仓库](https://github.com/VeriFixer/APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs)
 - [Dafny 官方网站](https://dafny.org/)
 - [Dafny 官方文档](https://dafny.org/dafny/)
 

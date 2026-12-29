@@ -1,0 +1,56 @@
+diff --git a/dafny/Source/DafnyDriver/APR/APR.cs b/dafny/Source/DafnyDriver/APR/APR.cs
+index a997fa8..62dce88 100644
+--- a/dafny/Source/DafnyDriver/APR/APR.cs
++++ b/dafny/Source/DafnyDriver/APR/APR.cs
+@@ -39,7 +39,12 @@ public class APR {
+     this.DafnyOptions = dafnyOptions;
+     this.FailMethods = failMethods;
+     FaultLocalization = new FaultLocalization(this.OriginalProgram, this.FailMethods, this.DafnyOptions);
+-    Repair = new RepairGPT4o(dafnyOptions, originalProgram); //Here the initialization of model
++    // [APRepair-local] 设置 APR_REPAIR_OFF=1 时跳过 LLM 补丁生成，只跑验证 + 故障定位。
++    if (Environment.GetEnvironmentVariable("APR_REPAIR_OFF") != "1") {
++      Repair = new RepairGPT4o(dafnyOptions, originalProgram); //Here the initialization of model
++    } else {
++      Console.WriteLine("[APRepair] APR_REPAIR_OFF=1: skip repair, run fault localization only.");
++    }
+     this.Execute();
+   }
+ 
+@@ -51,10 +56,10 @@ public class APR {
+   public void ExecuteFaultLocalization() {
+     FaultLocalization.ComputeProgram();
+     Susp_Stmt = FaultLocalization.GetSusp_Statement();
+-    Repair.UpdateSusp_Stmt(Susp_Stmt);
++    Repair?.UpdateSusp_Stmt(Susp_Stmt);
+   }
+ 
+   public void ExecuteRepair() {
+-    Repair.Repair();
++    Repair?.Repair();
+   }
+ }
+\ No newline at end of file
+diff --git a/dafny/Source/DafnyDriver/APR/FaultLocalization.cs b/dafny/Source/DafnyDriver/APR/FaultLocalization.cs
+index d0d9a36..f1a00fe 100644
+--- a/dafny/Source/DafnyDriver/APR/FaultLocalization.cs
++++ b/dafny/Source/DafnyDriver/APR/FaultLocalization.cs
+@@ -34,7 +34,9 @@ public class FaultLocalization {
+   public DafnyOptions Options;
+   public Dictionary<Declaration, HashSet<int>> Susp_Statement;
+   
+-  public string folderPath = @"Path\To\Fault_Loc_List";
++  // [APRepair-local] 故障定位结果输出目录（可用 APR_FAULTLOC_DIR 环境变量覆盖）
++  public string folderPath = Environment.GetEnvironmentVariable("APR_FAULTLOC_DIR")
++    ?? @"D:\c-dev\APRepair\sandbox\faultloc";
+ 
+   public FaultLocalization(Program prog, List<ICanVerify> failPrograms, DafnyOptions options) {
+     this.DafnyProgram = prog;
+@@ -73,7 +75,7 @@ public class FaultLocalization {
+     verifyProgram.FaultLocalization();
+     Susp_Statement = verifyProgram.GetFault_Localization();
+     /*Remove the comment if you need to evaluate the fault localization*/
+-    //WriteFaultLocalization();
++    WriteFaultLocalization();
+   }
+ 
+   /*
