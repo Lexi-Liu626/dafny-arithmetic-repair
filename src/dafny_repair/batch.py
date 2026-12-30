@@ -653,7 +653,16 @@ class BatchRunner:
             elif item.plan_status == PLAN_NO_LOCALIZATION:
                 record = _build_skipped_input_record(item, STATUS_NO_LOCALIZATION)
             else:
-                outcome = executor(item)
+                try:
+                    outcome = executor(item)
+                except Exception as exc:
+                    outcome = ExecutionOutcome(
+                        exit_code=2,
+                        stdout="",
+                        stderr=f"ERROR: {type(exc).__name__}: {exc}",
+                        duration=0.0,
+                        timed_out=False,
+                    )
                 record = _build_record(item, outcome)
             append_record(self.ledger_path, record)
             records.append(record)
