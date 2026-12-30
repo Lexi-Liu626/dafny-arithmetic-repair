@@ -10,7 +10,7 @@
 
 ## Task 2: 批量模块离线测试（红）
 
-- [ ] 编写 `tests/test_batch.py`
+- [x] 编写 `tests/test_batch.py`
 - Acceptance: 覆盖 repaired、三次失败 failed、no_localization（provider 0 调用）、模型异常 error、筛选与限量、续跑跳过、timeout 继续、记录字段白名单与敏感内容、source_missing、CSV/源目录缺失、`--help`、`--dry-run`
 - Verify: 运行 `PYTHONPATH=src python -m unittest discover -s tests -v` 时新测试失败（模块尚不存在）
 - Files: `tests/test_batch.py`
@@ -18,8 +18,8 @@
 
 ## Task 3: 实现调度模块与 CLI（绿）
 
-- [ ] 新增 `src/dafny_repair/batch.py`
-- [ ] 新增 `scripts/run-batch-repair.py`
+- [x] 新增 `src/dafny_repair/batch.py`
+- [x] 新增 `scripts/run-batch-repair.py`
 - Acceptance: 全部测试通过；仅标准库；`cli.py`/`workflow.py`/Prompt/模型配置未改
 - Verify: `PYTHONPATH=src python -m unittest discover -s tests -v` → `Ran N tests` 且 `OK`
 - Files: `src/dafny_repair/batch.py`, `scripts/run-batch-repair.py`
@@ -27,7 +27,7 @@
 
 ## Task 4: 模块文档批量章节
 
-- [ ] 更新 `docs/llm-repair-module.md`
+- [x] 更新 `docs/llm-repair-module.md`
 - Acceptance: 文件结构、批量运行命令、选项、状态、续跑、记录字段与测试命令说明
 - Verify: 文档命令与 `python scripts/run-batch-repair.py --help` 一致
 - Files: `docs/llm-repair-module.md`

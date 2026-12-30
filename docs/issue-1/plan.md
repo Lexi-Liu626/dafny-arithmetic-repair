@@ -24,19 +24,19 @@
   - Files: `docs/issue-1/*.md`
 
 ### Phase 2: 离线契约测试（红）
-- [ ] Task 2: 编写 `tests/test_batch.py` 覆盖全部验收场景与边界
+- [x] Task 2: 编写 `tests/test_batch.py` 覆盖全部验收场景与边界
   - Acceptance: 覆盖 repaired、failed（三次失败）、no_localization（provider 0 调用）、error（模型异常）、筛选/限量、续跑跳过、timeout 继续、字段齐全且无敏感内容、source_missing、输入缺失非 0、--help 0、--dry-run 不执行
   - Verify: 此时测试因缺少 `dafny_repair.batch` 变红
   - Files: `tests/test_batch.py`
 
 ### Phase 3: 实现（绿）
-- [ ] Task 3: 实现 `src/dafny_repair/batch.py` 与 `scripts/run-batch-repair.py`
+- [x] Task 3: 实现 `src/dafny_repair/batch.py` 与 `scripts/run-batch-repair.py`
   - Acceptance: 全部新增测试转绿；不修改 `cli.py`/`workflow.py`
   - Verify: `PYTHONPATH=src python -m unittest discover -s tests -v` 输出 `Ran N tests ... OK`
   - Files: `src/dafny_repair/batch.py`, `scripts/run-batch-repair.py`
 
 ### Phase 4: 文档与自审查
-- [ ] Task 4: 更新 `docs/llm-repair-module.md` 批量运行章节
+- [x] Task 4: 更新 `docs/llm-repair-module.md` 批量运行章节
   - Acceptance: 文件结构、运行命令、选项、状态、续跑与记录字段说明齐全
   - Verify: 文档与 CLI `--help`/记录字段一致
   - Files: `docs/llm-repair-module.md`
