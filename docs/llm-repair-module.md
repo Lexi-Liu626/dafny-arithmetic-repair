@@ -1,0 +1,245 @@
+# 成员 A：LLM 修复模块实现说明
+
+> 对应论文 4.2、5.2 节与作者实现 `APR/Model/`。
+> 当前范围：原论文 GPT-4o mini、Llama 3、Mistral 7B、Llemma 7B 的复现。
+> DeepSeek 属于后续拓展，不在本模块中实现。
+
+## 1. 模块职责
+
+成员 A 的模块读取成员 B 的故障定位结果，然后执行：
+
+```text
+原始 Dafny 文件 + 可疑行号
+  -> 在目标行添加 //buggy line
+  -> 构造论文 Listing 1.5 Prompt
+  -> 调用原论文模型
+  -> 按作者正则提取候选修复
+  -> 替换目标行并写入 check.dfy
+  -> 调用作者改造版 Dafny 验证候选
+  -> 成功则返回；失败则最多重试 3 次
+```
+
+作者源码中的一个重要行为被原样保留：对同一可疑行重试时，不传入上一轮候选、验证日志或错误信息，三次请求内容相同。
+
+## 2. 文件结构
+
+| 文件 | 作用 |
+| --- | --- |
+| `configs/paper_models.json` | 四个原论文模型及参数 |
+| `prompts/paper_prompt_v1.json` | 论文 Listing 1.5 的 system/user Prompt 模板 |
+| `src/dafny_repair/prompt.py` | `//buggy line` 标记、Prompt 拼接、候选行替换 |
+| `src/dafny_repair/response.py` | 复现作者 `ExtractExpression` 正则 |
+| `src/dafny_repair/provider.py` | OpenAI 兼容的 Chat Completions 调用 |
+| `src/dafny_repair/verifier.py` | 调用作者构建的 `Dafny.exe` 验证候选 |
+| `src/dafny_repair/workflow.py` | 三次尝试、候选验证、JSONL 记录 |
+| `src/dafny_repair/cli.py` | 命令行入口 |
+| `tests/` | 完全离线的单元测试 |
+
+## 3. 忠实复现的行为
+
+### 3.1 原论文模型
+
+模块只注册以下四个模型：
+
+| CLI 名称 | 模型标识 | 接入方式 |
+| --- | --- | --- |
+| `gpt-4o-mini` | `gpt-4o-mini-2024-07-18` | OpenAI API，读取 `OPENAI_API_KEY` |
+| `llama3` | `LM Studio Community/Meta-Llama-3-8B-Instruct-GGUF` | LM Studio |
+| `mistral7b` | `TheBloke/Mistral-7B-Instruct-v0.2-GGUF` | LM Studio |
+| `llemma7b` | `TheBloke/llemma_7b-GGUF` | LM Studio |
+
+本地模型默认端点为 `http://localhost:1234/v1`，固定 API Key 参数为 `lm-studio`，与作者源码一致。
+
+### 3.2 Prompt 与参数
+
+- System Prompt 与论文 Listing 1.5 和 `APIModels.cs:52` 一致。
+- User Prompt 是完整 Dafny 源码加 `\nfixed line: \n`。
+- 目标行末尾追加 ` //buggy line`。
+- `temperature = 0.7`
+- `max_tokens = 30`
+- 不传入 Dafny 的实际错误信息。
+
+作者 `MarkBuggyLine` 在目标行追加注释时自带 `\n`，随后又用系统换行符拼接全部行，因此会产生额外换行。模块保留这一实现细节，保证 Prompt 与作者基线一致。
+
+### 3.3 响应解析
+
+使用作者相同正则：
+
+```regex
+'''(.*?)'''|```(.*?)```|`(.*?)`|"(.*?)"
+```
+
+为保持复现一致，模块不会自动修复作者提取逻辑的已知问题。例如：
+
+````text
+```dafny
+return -x;
+```
+````
+
+会被提取为包含 `dafny` 语言标签的多行文本，可能造成候选验证失败。该行为在测试中被明确锁定。
+
+### 3.4 重试与停止条件
+
+- 每个可疑行最多请求模型 3 次。
+- 只有“候选写入 `check.dfy` 后验证失败”才进入下一次尝试。
+- 模型 API、响应结构、文件读写或验证器启动异常会立即终止，与作者 `Candidate()` 重新抛出异常的行为一致。
+- 一旦候选通过 Dafny 验证，整个修复流程立即返回，不再处理后续可疑行。
+- 同一可疑行连续失败 3 次后，才处理下一个可疑行。
+
+## 4. 运行前准备
+
+### 4.1 Dafny 验证环境
+
+模块使用成员 B 已经验证过的作者构建版：
+
+```text
+upstream\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\dafny\Binaries\net6.0\Dafny.exe
+```
+
+只要该文件存在，模块会自动发现。也可以通过 `APR_WORKDIR` 或 `--dafny-exe` 指定。
+
+### 4.2 GPT-4o mini
+
+将 `.env.example` 复制为 `.env`，填入：
+
+```dotenv
+OPENAI_API_KEY=...
+```
+
+`.env` 已被 `.gitignore` 忽略。模块不会把 Key 写入 Prompt、命令行摘要或 JSONL 记录。
+
+### 4.3 本地模型
+
+在 LM Studio 中加载对应模型并启动 OpenAI Compatible Server。默认端点为：
+
+```text
+http://localhost:1234/v1
+```
+
+可通过 `--endpoint` 覆盖。
+
+### 4.4 候选验证隔离补丁
+
+`patches/0001-apr-local-adapter.patch` 让 `APR_REPAIR_OFF=1` 跳过修复，但验证失败时仍会运行故障定位。
+
+`patches/0002-apr-validation-isolation.patch` 增加 `APR_FAULT_LOC_OFF=1`，使候选验证时只运行 Dafny 验证，不重复故障定位，也不会改写正在验证的 `check.dfy`。该补丁不修改算法，只增加本地调用开关。
+
+应用顺序：
+
+```powershell
+$author = 'D:\Dafny\dafny-arithmetic-repair\upstream\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main'
+git -C $author apply 'D:\Dafny\dafny-arithmetic-repair\patches\0001-apr-local-adapter.patch'
+git -C $author apply 'D:\Dafny\dafny-arithmetic-repair\patches\0002-apr-validation-isolation.patch'
+```
+
+应用后需要重新构建 `Dafny.exe`。即使暂未应用 0002，成员 A 模块仍能按退出码判断验证结果，只是失败尝试会额外触发一次故障定位。
+
+## 5. 使用方式
+
+### 5.1 使用成员 B 的定位文件
+
+如果成员 B 的定位输出在：
+
+```text
+results\faultloc\listing-1.2-abs-bug.txt
+```
+
+运行：
+
+```powershell
+python scripts\run-repair.py `
+  --source examples\listing-1.2-abs-bug.dfy `
+  --model gpt-4o-mini
+```
+
+不传 `--lines` 时，默认读取 `results\faultloc\<源文件名>.txt`。
+
+### 5.2 直接指定行号
+
+```powershell
+python scripts\run-repair.py `
+  --source examples\listing-1.2-abs-bug.dfy `
+  --lines "10" `
+  --model gpt-4o-mini
+```
+
+多个可疑行可用分号分隔，例如 `--lines "10;12"`。
+
+### 5.3 使用本地模型
+
+```powershell
+python scripts\run-repair.py `
+  --source examples\listing-1.2-abs-bug.dfy `
+  --lines "10" `
+  --model mistral7b
+```
+
+### 5.4 Windows 包装脚本
+
+```bat
+scripts\run-repair.cmd --source examples\listing-1.2-abs-bug.dfy --lines "10" --model gpt-4o-mini
+```
+
+## 6. 输出与实验记录
+
+每次尝试都会追加一条 JSONL 记录，默认位于：
+
+```text
+runs\repair\<源文件名>\repair_record.jsonl
+```
+
+`runs/` 已被 `.gitignore` 忽略。每条记录包含：
+
+- 时间戳
+- 模型名称与精确模型标识
+- Prompt 版本
+- `temperature`、`max_tokens`
+- 可疑行号
+- 1-based `attempt` 与作者结果文件对应的 0-based `author_attempt_index`
+- system/user Prompt
+- 模型原始响应
+- 提取出的候选
+- `check.dfy` 路径
+- 验证结果、返回码、是否超时、耗时、stdout/stderr
+- 处理状态和异常信息
+
+记录中不包含 API Key。
+
+## 7. 退出码
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 找到通过 Dafny 验证的候选 |
+| `1` | 所有可疑行和尝试均未得到有效候选 |
+| `2` | 参数、环境、模型调用、记录或验证器启动错误 |
+
+## 8. 离线测试
+
+运行全部成员 A 测试：
+
+```bat
+scripts\test-member-a.cmd
+```
+
+或：
+
+```powershell
+$env:PYTHONPATH = 'src'
+python -m unittest discover -s tests -v
+```
+
+测试不访问网络，也不需要真实 API Key 或模型权重。通过替换 Provider 和 Verifier 覆盖：
+
+- Prompt 与模型配置
+- HTTP 请求结构和响应解析
+- 正则边界情况
+- 三次无反馈重试
+- 首个成功后停止
+- 三次失败后切换到下一可疑行
+- 模型异常立即终止
+- Dafny 命令、环境变量、返回码和超时
+
+## 9. 当前边界
+
+本次完成的是成员 A 的可独立测试模块。由于当前环境没有 `OPENAI_API_KEY`，也没有启动 LM Studio，真实 GPT-4o mini 或本地模型的最小调用尚未执行。需要由参与者提供原论文模型访问条件后再做 smoke test 和实验记录。成员 B 的定位输出与本模块之间的文件接口已经可用，实际端到端联合测试应在真实模型调用成功后进行。

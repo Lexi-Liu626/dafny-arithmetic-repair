@@ -1,0 +1,2 @@
+# Unified diffs must keep LF so git apply works on Windows checkouts.
+*.patch text eol=lf

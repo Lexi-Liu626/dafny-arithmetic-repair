@@ -39,7 +39,6 @@ index d0d9a36..f1a00fe 100644
    public Dictionary<Declaration, HashSet<int>> Susp_Statement;
    
 -  public string folderPath = @"Path\To\Fault_Loc_List";
-+  // [APRepair-local] 故障定位结果输出目录（可用 APR_FAULTLOC_DIR 环境变量覆盖）
 +  // [APRepair-local] 故障定位结果输出目录（可用 APR_FAULTLOC_DIR 环境变量覆盖；缺省落在当前工作目录的 faultloc\）
 +  public string folderPath = Environment.GetEnvironmentVariable("APR_FAULTLOC_DIR")
 +    ?? Path.Combine(Directory.GetCurrentDirectory(), "faultloc");
