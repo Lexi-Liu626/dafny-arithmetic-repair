@@ -35,7 +35,7 @@
 - [x] 梳理并实现故障定位流程（状态计算机制见 `docs/fault-localization-analysis.md`）
 - [ ] 梳理并实现大语言模型修复流程
 - [x] 集成 Dafny 验证器（批量调用接口与超时处理见 `scripts/`）
-- [x] 开展实验并整理结果（DafnyBench 448 个样例批量定位，见 `docs/fault-loc-results.md`）
+- [x] 开展实验并整理结果（DafnyBench 447 个有效真值样例（原始 CSV 448 条）批量定位，见 `docs/fault-loc-results.md`）
 
 ### 环境与验证基线（Stage 0 / Stage 1 已完成）
 
@@ -51,14 +51,14 @@
 
 ### 故障定位复现结果（Stage 2 / Stage 3 已完成）
 
-在作者数据集的 `hints_removed` 子集上，用作者改造的 Dafny 4.4.0 对 448 个被注入算术 bug 的程序逐个跑故障定位，指标与论文一致：可疑行集合是否包含原始 bug 行。
+在作者数据集的 `hints_removed` 子集上，用作者改造的 Dafny 4.4.0 对 447 个有效真值样例逐个跑故障定位（另有 1 条无效 check 记录），指标与论文一致：可疑行集合是否包含原始 bug 行。
 
 | 指标 | 结果 |
 |---|---|
 | 可疑行集合与作者数据表 `Fault_Loc` 完全相同 | 401 / 447 = **89.7%** |
-| 该子集上的定位命中率 | 368 / 401 = **91.8%**（作者表自身全量命中率 409/447 = 91.5%，分母不同） |
+| 集合一致子集中的定位命中率 | 368 / 401 = **91.8%**（作者表自身全量命中率 409/447 = 91.5%，分母不同） |
 | 全量定位命中率 | 382 / 447 = **85.5%**（只算有输出的 440 个：86.8%） |
-| 真值独立校验 | 与 `Original_Code` 逐行 diff，**433/433 一致** |
+| 真值独立校验 | 与 `Original_Code` 逐行 diff，**433 个可独立校验的有效样例全部一致** |
 | 路径数 ≥ 11 时与作者的一致率 | 75.0%（1–10 条路径为 89.8%–100%） |
 
 三点结论：
@@ -112,7 +112,7 @@ dafny-arithmetic-repair/
     │   ├── abs-bug-check-lemmas.dfy       # 自动生成的 check_i lemma
     │   └── many-branches-suspicious-lines.txt  # 可疑行 = 6（真值 16，错位实证）
     └── dataset/              # 批量实验产物
-        ├── faultloc_repro.csv        # 448 个样例的逐条结果
+        ├── faultloc_repro.csv        # 448 条原始记录（447 条有效真值样例）
         ├── faultloc_t20_sensitivity.csv  # `-t 20` 敏感性实验（48 个差异样例）
         ├── faultloc_stats.md         # 分桶统计与错例摘要
         └── faultloc_mismatch.csv     # 与作者不一致的样例清单

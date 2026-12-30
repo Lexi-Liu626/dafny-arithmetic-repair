@@ -14,7 +14,7 @@ def num(v, default=0):
     except (TypeError, ValueError): return default
 def gt(r): return int(num(r.get("GtLine"), -1))
 def lem(r): return int(num(r.get("LemmaCount")))
-def parsed(v): return {int(x) for x in re.findall(r"\\d+", str(v or ""))}
+def parsed(v): return {int(x) for x in re.findall(r"\d+", str(v or ""))}
 def mean(xs): return round(sum(xs)/len(xs), 2) if xs else 0
 def rate(a,b): return f"{a/b*100:.1f}%" if b else "0.0%"
 
