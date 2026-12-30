@@ -6,7 +6,7 @@
 
 | 入口 | 用途 | 关键行为 |
 | --- | --- | --- |
-| `scripts/run-dafny.cmd <file.dfy>` | 普通验证 | 调用 `verify`；禁用 LLM 修复，但验证失败时仍可能执行故障定位 |
+| `scripts/run-dafny.cmd <file.dfy>` | Dafny 验证入口 | 调用 `verify`；禁用 LLM 修复，但验证失败时仍可能执行故障定位 |
 | `scripts/run-faultloc.cmd <file.dfy>` | 只跑故障定位 | 置 `APR_REPAIR_OFF=1`，产出可疑行文件，不触碰 LLM |
 | `scripts/batch-faultloc.ps1` | 数据集批量 | 每样例独立工作目录、可选 `-TimeLimit`、可并行 |
 
