@@ -1,0 +1,81 @@
+﻿Name,Type,GtLine,LocLines,SuspCount,LemmaCount,Hit,SetMatchAuthor,AuthorLoc,Secs
+CVS-Projto1_tmp_tmpb1o0bu8z_searchSort_no_hints_11,int,57,43;45;46;48;49;51;57,7,58,True,False,"['30', ' 31', ' 28', ' 34', ' 57']",9.3
+CVS-Projto1_tmp_tmpb1o0bu8z_searchSort_no_hints_4,int,51,43;45;46;48;49;51;57,7,58,True,False,"['30', ' 31', ' 28', ' 34', ' 57']",9.1
+CVS-Projto1_tmp_tmpb1o0bu8z_searchSort_no_hints_5,int,51,43;45;46;48;49;51;57,7,58,True,False,"['30', ' 31', ' 28', ' 34', ' 57']",9.1
+CVS-Projto1_tmp_tmpb1o0bu8z_searchSort_no_hints_8,int,57,43;45;46;48;49;51;57,7,58,True,False,"['30', ' 31', ' 28', ' 34', ' 57']",8.6
+CVS-Projto1_tmp_tmpb1o0bu8z_searchSort_no_hints_9,int,57,43;45;46;48;49;51;57,7,58,True,False,"['30', ' 31', ' 28', ' 34', ' 57']",8.8
+se2011_tmp_tmp71eb82zt_ass2_ex2_no_hints_0,int,34,26;28;29;30;32;33;34;31,8,51,True,False,"['14', ' 18', ' 21', ' 22', ' 24', ' 33', ' 34']",8.6
+se2011_tmp_tmp71eb82zt_ass2_ex2_no_hints_1,int,34,26;28;29;30;32;33;34;31,8,51,True,False,"['14', ' 18', ' 21', ' 22', ' 24', ' 33', ' 34']",7
+cs245-verification_tmp_tmp0h_nxhqp_SortingIssues_BubbleSortCode_no_hints_4,void,28,20;21;24;26,4,12,False,True,"['20', ' 21', ' 24', ' 26']",2.8
+cs245-verification_tmp_tmp0h_nxhqp_SortingIssues_BubbleSortCode_no_hints_5,void,28,20;21;24;26,4,12,False,True,"['20', ' 21', ' 24', ' 26']",3
+cs245-verification_tmp_tmp0h_nxhqp_SortingIssues_BubbleSortCode_no_hints_7,void,28,20;21;24;26,4,12,False,True,"['20', ' 21', ' 24', ' 26']",3
+Formal-Methods-Project_tmp_tmphh2ar2xv_BubbleSort_no_hints_0,void,18,22;24;26;28,4,12,False,True,"['22', ' 24', ' 26', ' 28']",3.1
+Formal-Methods-Project_tmp_tmphh2ar2xv_BubbleSort_no_hints_1,void,18,22;24;26;28,4,12,False,True,"['22', ' 24', ' 26', ' 28']",2.9
+Formal-Methods-Project_tmp_tmphh2ar2xv_BubbleSort_no_hints_8,void,30,22;24;26;28,4,12,False,True,"['22', ' 24', ' 26', ' 28']",3.1
+Formal-Methods-Project_tmp_tmphh2ar2xv_BubbleSort_no_hints_9,void,30,22;24;26;28,4,12,False,True,"['22', ' 24', ' 26', ' 28']",2.8
+Dafny_Verify_tmp_tmphq7j0row_dataset_C_convert_examples_01_no_hints_0,int_int_int_int,13,9,1,4,False,True,['9'],2.6
+Dafny_Verify_tmp_tmphq7j0row_dataset_C_convert_examples_01_no_hints_2,int_int_int_int,13,9,1,4,False,True,['9'],2.9
+Dafny_Verify_tmp_tmphq7j0row_dataset_C_convert_examples_01_no_hints_3,int_int_int_int,13,9,1,4,False,True,['9'],2.6
+Dafny_Verify_tmp_tmphq7j0row_dataset_C_convert_examples_01_no_hints_4,int_int_int_int,14,9,1,4,False,True,['9'],2.4
+Dafny_Verify_tmp_tmphq7j0row_dataset_C_convert_examples_01_no_hints_7,int_int_int_int,14,9,1,4,False,True,['9'],2.8
+dafny-synthesis_task_id_803_no_hints_0,bool,9,7;11,2,4,False,True,"['7', ' 11']",2.4
+dafny-synthesis_task_id_803_no_hints_1,bool,9,7;11,2,4,False,True,"['7', ' 11']",2.6
+dafny-synthesis_task_id_803_no_hints_3,bool,9,7;11,2,4,False,True,"['7', ' 11']",2.5
+Program-Verification-Dataset_tmp_tmpgbdrlnu__Dafny_basic examples_product_details_no_hints_0,nat,18,9;15;17;18;19;22;5;11;4,9,3,True,False,[],34339.7
+CO3408-Advanced-Software-Modelling-Assignment-2022-23-Part-2-A-Specification-Spectacular_tmp_tmp4pj4p2zx_car_park_no_hints_11,int,66,,0,2,False,False,"['65', ' 66']",-1
+CO3408-Advanced-Software-Modelling-Assignment-2022-23-Part-2-A-Specification-Spectacular_tmp_tmp4pj4p2zx_car_park_no_hints_12,int,68,,0,2,False,False,['68'],-1
+CO3408-Advanced-Software-Modelling-Assignment-2022-23-Part-2-A-Specification-Spectacular_tmp_tmp4pj4p2zx_car_park_no_hints_15,int,68,,0,2,False,False,['68'],-1
+CO3408-Advanced-Software-Modelling-Assignment-2022-23-Part-2-A-Specification-Spectacular_tmp_tmp4pj4p2zx_car_park_no_hints_8,int,66,,0,2,False,False,"['65', ' 66']",-1
+formal_verication_dafny_tmp_tmpwgl2qz28_Challenges_ex2_no_hints_4,int_bool,29,28;30,2,2,False,True,"['28', ' 30']",2.8
+formal_verication_dafny_tmp_tmpwgl2qz28_Challenges_ex2_no_hints_7,int_bool,29,28;30,2,2,False,True,"['28', ' 30']",2.9
+Formal-methods-of-software-development_tmp_tmppryvbyty_Examenes_Beni_Heusel-Benedikt-Ass-1_no_hints_0,void,32,141,1,2,False,False,['32'],1041.4
+Formal-methods-of-software-development_tmp_tmppryvbyty_Examenes_Beni_Heusel-Benedikt-Ass-1_no_hints_1,void,32,141,1,2,False,False,['32'],990.9
+Formal-methods-of-software-development_tmp_tmppryvbyty_Examenes_Beni_Heusel-Benedikt-Ass-1_no_hints_3,void,32,141,1,2,False,False,['32'],1021.2
+Formal-methods-of-software-development_tmp_tmppryvbyty_Examenes_Beni_Heusel-Benedikt-Ass-1_no_hints_7,void,106,139;141;103;104;106,5,2,True,False,[],704.3
+Formal-methods-of-software-development_tmp_tmppryvbyty_Examenes_Beni_Heusel-Benedikt-Ass-1_no_hints_9,void,118,139;141;103;104;106,5,2,False,False,[],669.4
+nitwit_tmp_tmplm098gxz_nit_no_hints_20,nat_nat,182,181;219;220,3,2,False,False,"['181', ' 182']",62.8
+nitwit_tmp_tmplm098gxz_nit_no_hints_23,nat_nat,182,181;219;220,3,2,False,False,"['181', ' 182']",48.8
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p3_no_hints_0,int,13,12;14;16,3,2,False,True,"['12', ' 14', ' 16']",2.6
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p3_no_hints_1,int,13,12;14;16,3,2,False,True,"['12', ' 14', ' 16']",2.3
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p3_no_hints_3,int,13,12;14;16,3,2,False,True,"['12', ' 14', ' 16']",2.6
+Clover_swap_arith_no_hints_0,int_int,8,9;10,2,1,False,True,"['9', ' 10']",2.9
+Clover_swap_arith_no_hints_2,int_int,8,9;10,2,1,False,True,"['9', ' 10']",2.5
+Clover_swap_arith_no_hints_3,int_int,8,9;10,2,1,False,True,"['9', ' 10']",3
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_11,void,37,71,1,1,False,False,"['71', ' 37\n37']",30.8
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_12,void,44,44,1,1,True,False,"['76', ' 44\n44']",29.7
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_13,void,44,44,1,1,True,False,"['76', ' 44\n44']",27.7
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_14,void,44,76,1,1,False,False,"['76', ' 44\n44']",27.4
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_15,void,44,44,1,1,True,False,"['76', ' 44\n44']",25.5
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_20,void,29,64,1,1,False,False,"['64', ' 29\n29']",30.7
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_23,void,29,29,1,1,True,False,"['29\n64', ' 29']",25
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_24,void,37,71,1,1,False,False,"['71', ' 37\n37']",29
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_27,void,37,71,1,1,False,False,"['71', ' 37\n37']",32.6
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_28,void,44,44,1,1,True,False,"['76', ' 44\n44']",30.5
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_29,void,44,76,1,1,False,False,"['76', ' 44\n44']",32.3
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_31,void,44,76,1,1,False,False,"['44\n76', ' 44']",21
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_4,void,29,64,1,1,False,False,"['29\n64', ' 29']",27.6
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_7,void,29,64,1,1,False,False,"['64', ' 29\n29']",25.9
+dafl_tmp_tmp_r3_8w3y_dafny_examples_dafny0_DividedConstructors_no_hints_8,void,37,71,1,1,False,False,"['71', ' 37\n37']",33.4
+Dafny_Learning_Experience_tmp_tmpuxvcet_u_week8_12_week9_lemma_no_hints_0,int,6,,0,1,False,False,['6'],-1
+Dafny_Learning_Experience_tmp_tmpuxvcet_u_week8_12_week9_lemma_no_hints_3,int,6,,0,1,False,False,['6'],-1
+formal_verication_dafny_tmp_tmpwgl2qz28_Challenges_ex2_no_hints_0,int,20,21,1,1,False,True,['21'],10.5
+formal_verication_dafny_tmp_tmpwgl2qz28_Challenges_ex2_no_hints_3,int,20,21,1,1,False,True,['21'],10.2
+nitwit_tmp_tmplm098gxz_nit_no_hints_11,nat,144,219;182,2,1,False,False,['144'],80.9
+nitwit_tmp_tmplm098gxz_nit_no_hints_12,nat,165,219;182,2,1,False,False,['165'],53.4
+nitwit_tmp_tmplm098gxz_nit_no_hints_14,nat,165,219;182,2,1,False,False,['165'],56.4
+nitwit_tmp_tmplm098gxz_nit_no_hints_15,nat,165,219;182,2,1,False,False,['165'],58.1
+nitwit_tmp_tmplm098gxz_nit_no_hints_28,nat_nat,220,216;219;182,3,1,False,False,"['216', ' 219', ' 220']",64.6
+nitwit_tmp_tmplm098gxz_nit_no_hints_31,nat_nat,220,216;219;182,3,1,False,False,"['216', ' 219', ' 220']",66.7
+nitwit_tmp_tmplm098gxz_nit_no_hints_4,nat_nat,107,106;219;182,3,1,False,False,"['106', ' 107']",82.3
+nitwit_tmp_tmplm098gxz_nit_no_hints_7,nat_nat,107,106;219;182,3,1,False,False,"['106', ' 107']",78.5
+nitwit_tmp_tmplm098gxz_nit_no_hints_8,nat,144,219;182,2,1,False,False,['144'],82.5
+nitwit_tmp_tmplm098gxz_nit_no_hints_9,nat,144,219;182,2,1,False,False,['144'],88.5
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_0,int_int,11,13,1,1,False,True,['13'],2.1
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_1,int_int,11,13,1,1,False,True,['13'],3
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_2,int_int,11,13,1,1,False,True,['13'],2.4
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_3,int_int,11,13,1,1,False,True,['13'],2.1
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_4,int_int,12,13,1,1,False,True,['13'],2.3
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_5,int_int,12,13,1,1,False,True,['13'],2.2
+Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_7,int_int,12,13,1,1,False,True,['13'],2.6
+check,,-1,,0,0,False,True,[],-1
+Formal-methods-of-software-development_tmp_tmppryvbyty_Examenes_Beni_Heusel-Benedikt-Ass-1_no_hints_11,void,118,,0,0,False,True,[],-1

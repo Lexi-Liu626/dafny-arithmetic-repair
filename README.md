@@ -28,14 +28,14 @@
 
 - [x] 创建 GitHub 项目仓库
 - [x] 建立初始项目文档
-- [ ] 阅读论文全文并整理方法细节
+- [x] 阅读论文全文并整理方法细节（见 `docs/paper-notes.md`）
 - [x] 检查作者是否公开源代码、数据集及实验制品（已定位到作者实现仓库，见第五节）
 - [x] 搭建 Dafny 开发与验证环境（Dafny 4.4.0 + Z3 4.12.1，见 `docs/environment-setup.md`）
 - [x] 运行作者提供的原始实现或最小示例（3 个最小样例已验证，见 `examples/`）
-- [ ] 梳理并实现故障定位流程（进行中：已跑通作者实现的可疑行输出，待整理状态计算细节）
+- [x] 梳理并实现故障定位流程（状态计算机制见 `docs/fault-localization-analysis.md`）
 - [ ] 梳理并实现大语言模型修复流程
-- [ ] 集成 Dafny 验证器
-- [ ] 开展实验并整理结果
+- [x] 集成 Dafny 验证器（批量调用接口与超时处理见 `scripts/`）
+- [x] 开展实验并整理结果（DafnyBench 448 个样例批量定位，见 `docs/fault-loc-results.md`）
 
 ### 环境与验证基线（Stage 0 / Stage 1 已完成）
 
@@ -49,6 +49,26 @@
 
 细节、四个构建问题与处置方式见 [`docs/environment-setup.md`](docs/environment-setup.md)。
 
+### 故障定位复现结果（Stage 2 / Stage 3 已完成）
+
+在作者数据集的 `hints_removed` 子集上，用作者改造的 Dafny 4.4.0 对 448 个被注入算术 bug 的程序逐个跑故障定位，指标与论文一致：可疑行集合是否包含原始 bug 行。
+
+| 指标 | 结果 |
+|---|---|
+| 可疑行集合与作者数据表 `Fault_Loc` 完全相同 | 402 / 448 = **89.7%** |
+| 该子集上的定位命中率 | 368 / 402 = **91.5%**（作者表自身 409/447 = 91.5%） |
+| 全量定位命中率 | 382 / 447 = **85.5%**（只算有输出的 440 个：86.8%） |
+| 真值独立校验 | 与 `Original_Code` 逐行 diff，**433/433 一致** |
+| 路径数 ≥ 11 时与作者的一致率 | 75.0%（1–10 条路径为 89.8%–100%） |
+
+三点结论：
+
+1. 工具行为被忠实复刻——402 个一致样例上命中率与作者自证值相同，连作者的漏报也一并复现。
+2. 46 个差异样例可分三层：6 个无输出（其中 3 个 900 秒仍未验证完，作者同样缺该 3 条）、7 个路径数 ≥ 11、33 个求解器超时边界。
+3. 定位缺陷可落到代码行：`VerifyProgram.cs:115` 用字符串包含匹配编号（`"check_10".Contains("0")` 为真），路径数 ≥ 11 时系统性错位——`examples/many-branches.dfy` 真值第 16 行，输出为 6。
+
+机制分析见 [`docs/fault-localization-analysis.md`](docs/fault-localization-analysis.md)，批量实验与差异归因见 [`docs/fault-loc-results.md`](docs/fault-loc-results.md)。
+
 ## 三、仓库目录规划
 
 ```text
@@ -58,24 +78,37 @@ dafny-arithmetic-repair/
 │   ├── paper-notes.md        # 论文阅读笔记
 │   ├── reproduction-plan.md  # 复现计划
 │   ├── team-responsibilities.md   # 团队分工
-│   └── environment-setup.md  # 环境搭建与验证基线记录
+│   ├── environment-setup.md  # 环境搭建与验证基线记录
+│   ├── fault-localization-analysis.md  # 故障定位机制分析（状态计算 → 蕴含式 → 可疑行）
+│   └── fault-loc-results.md  # 数据集批量定位实验结果与差异归因
 ├── patches/                  # 对作者原始实现的本地适配补丁
 │   └── 0001-apr-local-adapter.patch
 ├── scripts/                  # 环境搭建与运行脚本
 │   ├── setup-dafny.ps1       # 一键：下 Z3 → 绕过 Gradle → restore → build
 │   ├── run-dafny.cmd         # 普通验证
-│   └── run-faultloc.cmd      # 只跑验证 + 故障定位（跳过 LLM）
+│   ├── run-faultloc.cmd      # 只跑验证 + 故障定位（跳过 LLM）
+│   ├── batch-faultloc.ps1    # 数据集批量定位（独立工作目录，可并行）
+│   ├── rebuild-from-runs.ps1 # 从工作目录重建结果表（免重跑）
+│   ├── rerun-stuck.ps1       # 补齐无输出样例（带超时，规避文件名空格）
+│   ├── validate-gt.py        # 用 diff 独立校验真值行
+│   └── analyze-faultloc.py   # 分桶统计与错例清单
 ├── src/                      # 项目实现代码（后续阶段）
 ├── examples/                 # Dafny 示例程序
 │   ├── listing-1.1-example.dfy    # 论文 Listing 1.1，验证通过
 │   ├── abs-ok.dfy                 # abs 正确实现
-│   └── listing-1.2-abs-bug.dfy    # 论文 Listing 1.2，验证失败
+│   ├── listing-1.2-abs-bug.dfy    # 论文 Listing 1.2，验证失败
+│   └── many-branches.dfy          # 11 条返回路径，暴露编号匹配缺陷
 ├── tests/                    # 测试代码
 ├── experiments/              # 实验脚本与配置
 └── results/                  # 实验结果
-    └── faultloc/             # 故障定位输出
-        ├── abs-bug-suspicious-lines.txt   # 可疑行 = 10
-        └── abs-bug-check-lemmas.dfy       # 自动生成的 check_i lemma
+    ├── faultloc/             # 故障定位输出
+    │   ├── abs-bug-suspicious-lines.txt   # 可疑行 = 10
+    │   ├── abs-bug-check-lemmas.dfy       # 自动生成的 check_i lemma
+    │   └── many-branches-suspicious-lines.txt  # 可疑行 = 6（真值 16，错位实证）
+    └── dataset/              # 批量实验产物
+        ├── faultloc_repro.csv        # 448 个样例的逐条结果
+        ├── faultloc_stats.md         # 分桶统计与错例摘要
+        └── faultloc_mismatch.csv     # 与作者不一致的样例清单
 ```
 
 以上为当前实际结构与后续规划。作者的完整实现（`dafny/`、`dataset/` 等，共约 4.9 万个文件）不入库，按第五节的上游地址克隆后套用 `patches/` 中的补丁即可复现。
