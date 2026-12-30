@@ -6,7 +6,7 @@
 
 | 入口 | 用途 | 关键行为 |
 | --- | --- | --- |
-| `scripts/run-dafny.cmd <file.dfy>` | 普通验证 | 只跑 `verify`，输出 Dafny 标准诊断 |
+| `scripts/run-dafny.cmd <file.dfy>` | 普通验证 | 调用 `verify`；禁用 LLM 修复，但验证失败时仍可能执行故障定位 |
 | `scripts/run-faultloc.cmd <file.dfy>` | 只跑故障定位 | 置 `APR_REPAIR_OFF=1`，产出可疑行文件，不触碰 LLM |
 | `scripts/batch-faultloc.ps1` | 数据集批量 | 每样例独立工作目录、可选 `-TimeLimit`、可并行 |
 
@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | `DOTNET_ROLL_FORWARD=LatestMajor` | **必需** | 工程 TargetFramework 为 net6.0，本机仅有 .NET 8 运行时 |
 | `APR_FAULTLOC_DIR=<目录>` | 定位时必需 | 可疑行文件输出目录；源码里原值是占位串 `Path\To\Fault_Loc_List` |
-| `APR_REPAIR_OFF=1` | 纯定位时必需 | 跳过 `RepairGPT4o` 构造，否则无 OpenAI Key 直接抛异常 |
+| `APR_REPAIR_OFF=1` | 纯定位时必需 | 跳过 `RepairGPT4o` 构造与补丁生成；不会关闭 `FaultLocalization` |
 | `APR_WORKDIR=<目录>` | 可选 | 覆盖默认的上游工程路径 |
 
 ## 3. 命令行
@@ -82,6 +82,8 @@ Get-Content (Join-Path $Work 'faultloc\p.txt')    # -> 可疑行号，分号分�
 ```
 
 ## 8. 与修复阶段的接口边界
+
+> **注意：** `APR_REPAIR_OFF=1` 只跳过 LLM 修复，不会关闭故障定位。因此 `run-dafny.cmd` 不是完全不触发 APR 的纯验证入口；验证失败时仍可能生成 `check.dfy` 和可疑行文件。
 
 本模块只负责"验证 + 定位"，不负责修：
 

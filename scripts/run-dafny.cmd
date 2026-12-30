@@ -1,5 +1,6 @@
 @echo off
-REM Plain verification only (no fault localization output, no LLM call).
+REM Dafny verify wrapper. APR_REPAIR_OFF skips LLM patch generation only.
+REM Fault localization may still run when verification fails and triggers the APR hook.
 REM Upstream root: %APR_WORKDIR% first, then auto-detect common clone locations.
 REM Example: scripts\run-dafny.cmd verify examples\listing-1.2-abs-bug.dfy
 setlocal
