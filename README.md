@@ -79,8 +79,10 @@ dafny-arithmetic-repair/
 │   ├── reproduction-plan.md  # 复现计划
 │   ├── team-responsibilities.md   # 团队分工
 │   ├── environment-setup.md  # 环境搭建与验证基线记录
+│   ├── verification-interface.md      # 运行与验证接口说明（环境变量、返回码、产物）
 │   ├── fault-localization-analysis.md  # 故障定位机制分析（状态计算 → 蕴含式 → 可疑行）
-│   └── fault-loc-results.md  # 数据集批量定位实验结果与差异归因
+│   ├── fault-loc-results.md  # 数据集批量定位实验结果与差异归因
+│   └── license-check.md      # 上游许可核查与引用声明
 ├── patches/                  # 对作者原始实现的本地适配补丁
 │   └── 0001-apr-local-adapter.patch
 ├── scripts/                  # 环境搭建与运行脚本
@@ -107,6 +109,7 @@ dafny-arithmetic-repair/
     │   └── many-branches-suspicious-lines.txt  # 可疑行 = 6（真值 16，错位实证）
     └── dataset/              # 批量实验产物
         ├── faultloc_repro.csv        # 448 个样例的逐条结果
+        ├── faultloc_t20_sensitivity.csv  # `-t 20` 敏感性实验（48 个差异样例）
         ├── faultloc_stats.md         # 分桶统计与错例摘要
         └── faultloc_mismatch.csv     # 与作者不一致的样例清单
 ```
@@ -133,3 +136,16 @@ dafny-arithmetic-repair/
 ## 六、团队分工
 
 项目成员的模块职责、共同任务与协作阶段见：[团队分工说明](docs/team-responsibilities.md)。
+
+## 七、许可与引用
+
+- **上游实现未声明许可证**（仓库根目录只有 `README.md`）：本仓库因此**不分发**上游源码与数据集，`dafny/`、`dataset/`、`dataset_bugs_C#/` 均列入 `.gitignore`，按上游地址克隆后套用 `patches/` 即可复现。
+- 随上游分发的 Dafny 源码为 **MIT**（`dafny/LICENSE.txt`，© Microsoft）；数据集派生自 DafnyBench（`sun-wendy/DafnyBench`）。
+- 本仓库只提交自己产出的文档、脚本、示例与实验结果；`patches/` 中以补丁形式记录必要的本地适配，不整体复制上游代码。
+- 核查明细与后续风险见 [`docs/license-check.md`](docs/license-check.md)。
+
+引用：
+
+- V. Wu, A. Mendes, A. Abreu. *Specification-Guided Repair of Arithmetic Errors in Dafny Programs using LLMs.* SEFM 2025.
+- 作者实现：<https://github.com/VeriFixer/APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs>
+- 基准数据集：DafnyBench，<https://github.com/sun-wendy/DafnyBench>
