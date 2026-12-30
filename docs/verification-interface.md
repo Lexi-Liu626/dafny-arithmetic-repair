@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | `DOTNET_ROLL_FORWARD=LatestMajor` | **必需** | 工程 TargetFramework 为 net6.0，本机仅有 .NET 8 运行时 |
 | `APR_FAULTLOC_DIR=<目录>` | 定位时必需 | 可疑行文件输出目录；源码里原值是占位串 `Path\To\Fault_Loc_List` |
-| `APR_REPAIR_OFF=1` | 纯定位时必需 | 跳过 `RepairGPT4o` 构造与补丁生成；不会关闭 `FaultLocalization` |
+| `APR_REPAIR_OFF=1` | 禁用 LLM 修复 | 跳过 `RepairGPT4o` 构造与补丁生成；不会关闭 `FaultLocalization`，验证失败时仍可能触发定位 |
 | `APR_WORKDIR=<目录>` | 可选 | 覆盖默认的上游工程路径 |
 
 ## 3. 命令行
