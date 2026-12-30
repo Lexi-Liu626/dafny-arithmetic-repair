@@ -1,4 +1,4 @@
-﻿Name,Type,GtLine,LocLines,SuspCount,LemmaCount,Hit,SetMatchAuthor,AuthorLoc,Secs
+Name,Type,GtLine,LocLines,SuspCount,LemmaCount,Hit,SetMatchAuthor,AuthorLoc,Secs
 CVS-Projto1_tmp_tmpb1o0bu8z_searchSort_no_hints_11,int,57,43;45;46;48;49;51;57,7,58,True,False,"['30', ' 31', ' 28', ' 34', ' 57']",9.3
 CVS-Projto1_tmp_tmpb1o0bu8z_searchSort_no_hints_4,int,51,43;45;46;48;49;51;57,7,58,True,False,"['30', ' 31', ' 28', ' 34', ' 57']",9.1
 CVS-Projto1_tmp_tmpb1o0bu8z_searchSort_no_hints_5,int,51,43;45;46;48;49;51;57,7,58,True,False,"['30', ' 31', ' 28', ' 34', ' 57']",9.1
@@ -77,5 +77,4 @@ Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_3,int_int,11,13,1,1,Fal
 Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_4,int_int,12,13,1,1,False,True,['13'],2.3
 Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_5,int_int,12,13,1,1,False,True,['13'],2.2
 Prog-Fun-Solutions_tmp_tmp7_gmnz5f_mockExam2_p2_no_hints_7,int_int,12,13,1,1,False,True,['13'],2.6
-check,,-1,,0,0,False,True,[],-1
 Formal-methods-of-software-development_tmp_tmppryvbyty_Examenes_Beni_Heusel-Benedikt-Ass-1_no_hints_11,void,118,,0,0,False,True,[],-1
