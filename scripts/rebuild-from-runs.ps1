@@ -1,7 +1,10 @@
-param([string]$OutCsv = 'D:\c-dev\APRepair\results\faultloc_repro.csv')
+param(
+  [string]$OutCsv = 'D:\c-dev\APRepair\results\faultloc_repro.csv',
+  [string]$WorkDir = 'D:\c-dev\APRepair\runs'
+)
 $ErrorActionPreference = 'Stop'
 $ds   = 'D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\dataset\EvaluationDataset\hints_removed'
-$work = 'D:\c-dev\APRepair\runs'
+$work = $WorkDir
 $table = @{}
 foreach ($r in Import-Csv -LiteralPath (Join-Path $ds 'Tables\fault_loc_table.csv')) { $table[$r.Name] = $r }
 
