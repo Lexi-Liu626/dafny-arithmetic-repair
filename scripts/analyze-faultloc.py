@@ -1,9 +1,15 @@
-"""阶段3：数据集批量定位结果统计。输入 results/faultloc_repro.csv，输出 markdown 统计 + 错例明细。"""
-import csv, sys, collections, json
+"""阶段3：数据集批量定位结果统计。输入 results/dataset/faultloc_repro.csv，输出 markdown 统计 + 错例明细。
 
-SRC = r'D:\c-dev\APRepair\results\faultloc_repro.csv'
-OUT_MD = r'D:\c-dev\APRepair\results\faultloc_stats.md'
-OUT_BAD = r'D:\c-dev\APRepair\results\faultloc_mismatch.csv'
+路径默认为仓库内相对位置，可用环境变量覆盖：
+  APR_REPRO_CSV（输入）、APR_STATS_MD / APR_MISMATCH_CSV（输出）
+"""
+import csv, sys, os, collections, json
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT_DIR = os.path.join(REPO, 'results', 'dataset')
+SRC = os.environ.get('APR_REPRO_CSV') or os.path.join(OUT_DIR, 'faultloc_repro.csv')
+OUT_MD = os.environ.get('APR_STATS_MD') or os.path.join(OUT_DIR, 'faultloc_stats.md')
+OUT_BAD = os.environ.get('APR_MISMATCH_CSV') or os.path.join(OUT_DIR, 'faultloc_mismatch.csv')
 
 rows = list(csv.DictReader(open(SRC, encoding='utf-8-sig')))
 N = len(rows)

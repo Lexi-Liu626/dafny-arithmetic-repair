@@ -60,15 +60,25 @@ Dafny.exe verify [--verification-time-limit <秒>] <程序.dfy>
 
 ## 7. 最小调用示例
 
+已在仓库内封装好，直接跑（无需任何绝对路径；上游位置由 `APR_WORKDIR` 或自动探测决定）：
+
+```bat
+scripts\run-faultloc.cmd verify --verification-time-limit 20 examples\listing-1.2-abs-bug.dfy
+type results\faultloc\listing-1.2-abs-bug.txt      :: -> 10
+```
+
+等价的裸命令（`$AprRoot` 指上游仓库根，`$Work` 指任意空工作目录）：
+
 ```powershell
+$AprRoot = $env:APR_WORKDIR                       # 或脚本自动探测得到的路径
 $env:DOTNET_ROLL_FORWARD = 'LatestMajor'
 $env:APR_REPAIR_OFF      = '1'
-$env:APR_FAULTLOC_DIR    = 'D:\c-dev\APRepair\sandbox\faultloc'
+$env:APR_FAULTLOC_DIR    = Join-Path $Work 'faultloc'
 
-Push-Location 'D:\c-dev\APRepair\sandbox'
-& 'D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\dafny\Binaries\net6.0\Dafny.exe' verify --verification-time-limit 20 '02_abs_bug.dfy'
+Push-Location $Work
+& (Join-Path $AprRoot 'dafny\Binaries\net6.0\Dafny.exe') verify --verification-time-limit 20 'p.dfy'
 Pop-Location
-Get-Content 'D:\c-dev\APRepair\sandbox\faultloc\02_abs_bug.txt'   # -> 10
+Get-Content (Join-Path $Work 'faultloc\p.txt')    # -> 可疑行号，分号分隔
 ```
 
 ## 8. 与修复阶段的接口边界

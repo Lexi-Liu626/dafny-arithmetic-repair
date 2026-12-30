@@ -17,10 +17,18 @@
 
 ## 2. 目录约定
 
-| 用途 | 路径 |
+**仓库内不含任何绝对路径**：所有脚本通过 `APR_WORKDIR` 环境变量或自动探测定位上游仓库，支持以下任意布局（按优先级）：
+
+1. `APR_WORKDIR` 指向上游根目录（显式覆盖，推荐 CI / 多机使用）；
+2. 上游克隆在本仓库的 `upstream\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\`（`.gitignore` 已排除）；
+3. 上游与本仓库同级（`<父目录>\APRepair-of-...-main\`）；
+4. 上游在上级的上级（仓库位于 `<父目录>\repo\dafny-arithmetic-repair\` 这类两层结构时）；
+5. 已把上游内容直接放在本仓库根（根下有 `dafny\`、`dataset\`）。
+
+| 用途 | 路径（示例，实际以你的克隆位置为准） |
 |---|---|
-| 作者原始实现（上游，不入库） | `D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\` |
-| 本仓库工作副本 | `D:\c-dev\APRepair\repo\dafny-arithmetic-repair\` |
+| 作者原始实现（上游，不入库） | `<APR_WORKDIR>`（如 `<盘符>:\path\to\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\`） |
+| 本仓库工作副本 | 任意克隆位置；下文以 `<repo>` 指代 |
 | Z3 与构建缓存 | 上游目录内 `dafny\Binaries\`、`_nuget\`、`_dotnethome\` |
 
 ## 3. 搭建步骤
@@ -57,14 +65,18 @@ git apply <本仓库>/patches/0001-apr-local-adapter.patch
 自动化（推荐）：
 
 ```powershell
-powershell -File scripts\setup-dafny.ps1 -WorkDir "D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main"
+# 方式一：显式指定上游根目录
+powershell -File scripts\setup-dafny.ps1 -WorkDir "<盘符>:\path\to\APRepair-of-...-main"
+
+# 方式二：先设环境变量，后续所有脚本都可省略参数
+$env:APR_WORKDIR = "<盘符>:\path\to\APRepair-of-...-main"
 ```
 
-手工等价步骤：
+手工等价步骤（`$WorkDir` 为上游根目录）：
 
 ```powershell
-$env:NUGET_PACKAGES='D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\_nuget'
-$env:DOTNET_CLI_HOME='D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\_dotnethome'
+$env:NUGET_PACKAGES="$WorkDir\_nuget"
+$env:DOTNET_CLI_HOME="$WorkDir\_dotnethome"
 $env:DOTNET_ROLL_FORWARD='LatestMajor'
 cd <上游目录>\dafny
 dotnet restore Source\Dafny\Dafny.csproj

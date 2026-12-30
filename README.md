@@ -82,6 +82,7 @@ dafny-arithmetic-repair/
 │   ├── verification-interface.md      # 运行与验证接口说明（环境变量、返回码、产物）
 │   ├── fault-localization-analysis.md  # 故障定位机制分析（状态计算 → 蕴含式 → 可疑行）
 │   ├── fault-loc-results.md  # 数据集批量定位实验结果与差异归因
+│   ├── demo-script.md        # 8 分钟演示脚本（含各幕标准输出与翻车预案）
 │   └── license-check.md      # 上游许可核查与引用声明
 ├── patches/                  # 对作者原始实现的本地适配补丁
 │   └── 0001-apr-local-adapter.patch
@@ -115,6 +116,15 @@ dafny-arithmetic-repair/
 ```
 
 以上为当前实际结构与后续规划。作者的完整实现（`dafny/`、`dataset/` 等，共约 4.9 万个文件）不入库，按第五节的上游地址克隆后套用 `patches/` 中的补丁即可复现。
+
+**脚本不含任何绝对路径**：所有脚本通过环境变量 `APR_WORKDIR` 或自动探测定位上游仓库，支持"克隆到本仓库 `upstream\`"、"与本仓库同级"、"上级两级"等多种布局；克隆后无需改脚本即可直接运行。
+
+```bat
+:: 可选：显式指定上游根目录（不设也能自动探测）
+set APR_WORKDIR=<盘符>:\path\to\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main
+scripts\run-dafny.cmd --version
+scripts\run-faultloc.cmd verify examples\listing-1.2-abs-bug.dfy
+```
 
 ## 四、复现原则
 

@@ -1,9 +1,14 @@
 param(
-  [string]$OutCsv = 'D:\c-dev\APRepair\results\faultloc_repro.csv',
-  [string]$WorkDir = 'D:\c-dev\APRepair\runs'
+  [string]$OutCsv = '',        # 默认 <仓库>/results/dataset/faultloc_repro.csv
+  [string]$WorkDir = '',       # 默认 <仓库>/runs
+  [string]$AprWorkDir = ''     # 上游仓库根；留空则读 $env:APR_WORKDIR 或自动探测
 )
 $ErrorActionPreference = 'Stop'
-$ds   = 'D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\dataset\EvaluationDataset\hints_removed'
+. (Join-Path $PSScriptRoot 'lib\apr-paths.ps1')
+$repoRoot = Split-Path -Parent $PSScriptRoot
+if (-not $OutCsv)  { $OutCsv  = Join-Path $repoRoot 'results\dataset\faultloc_repro.csv' }
+if (-not $WorkDir) { $WorkDir = Join-Path $repoRoot 'runs' }
+$ds   = Resolve-AprDatasetDir -WorkDir (Resolve-AprWorkDir -Explicit $AprWorkDir)
 $work = $WorkDir
 $table = @{}
 foreach ($r in Import-Csv -LiteralPath (Join-Path $ds 'Tables\fault_loc_table.csv')) { $table[$r.Name] = $r }

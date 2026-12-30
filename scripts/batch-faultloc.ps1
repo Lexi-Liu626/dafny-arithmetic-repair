@@ -1,17 +1,23 @@
 param(
   [int]$Limit = 0,
-  [string]$OutCsv = 'D:\c-dev\APRepair\results\faultloc_repro.csv',
+  [string]$OutCsv = '',        # 默认 <仓库>/results/dataset/faultloc_repro.csv
   [int]$Throttle = 6,
   [int]$TimeLimit = 0,
   [int]$TimeoutSec = 900,
-  [string]$WorkDir = 'D:\c-dev\APRepair\runs',
+  [string]$WorkDir = '',       # 默认 <仓库>/runs
   [string]$NameList = '',
-  [string]$OnlyNames = ''
+  [string]$OnlyNames = '',
+  [string]$AprWorkDir = ''     # 上游仓库根；留空则读 $env:APR_WORKDIR 或自动探测
 )
 $ErrorActionPreference = 'Stop'
-$ds   = 'D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\dataset\EvaluationDataset\hints_removed'
+. (Join-Path $PSScriptRoot 'lib\apr-paths.ps1')
+$repoRoot = Split-Path -Parent $PSScriptRoot
+if (-not $OutCsv)  { $OutCsv  = Join-Path $repoRoot 'results\dataset\faultloc_repro.csv' }
+if (-not $WorkDir) { $WorkDir = Join-Path $repoRoot 'runs' }
+$apr  = Resolve-AprWorkDir -Explicit $AprWorkDir
+$ds   = Resolve-AprDatasetDir -WorkDir $apr
 $code = Join-Path $ds 'All_Bugs_Code\Code'
-$exe  = 'D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\dafny\Binaries\net6.0\Dafny.exe'
+$exe  = Join-Path $apr 'dafny\Binaries\net6.0\Dafny.exe'
 New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
 New-Item -ItemType Directory -Path (Split-Path $OutCsv) -Force | Out-Null
 

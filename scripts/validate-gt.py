@@ -1,7 +1,12 @@
-"""用 diff 独立校验 CSV 的 Line 列是否就是被变异的那一行。"""
-import csv, os, difflib
+"""用 diff 独立校验 CSV 的 Line 列是否就是被变异的那一行。
 
-BASE = r'D:\c-dev\APRepair\APRepair-of-Arithmetic-Programs-in-Dafny-using-LLMs-main\dataset\EvaluationDataset\hints_removed'
+上游仓库位置：环境变量 APR_WORKDIR 优先，否则由 scripts/lib/apr_paths.py 自动探测。
+"""
+import csv, os, sys, difflib
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib'))
+import apr_paths
+
+BASE = apr_paths.dataset_dir()
 CODE = os.path.join(BASE, 'All_Bugs_Code', 'Code')
 ORIG = os.path.join(BASE, 'Original_Code')
 rows = list(csv.DictReader(open(os.path.join(BASE, 'Tables', 'fault_loc_table.csv'), encoding='utf-8-sig')))
