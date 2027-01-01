@@ -33,7 +33,9 @@
 | `src/dafny_repair/verifier.py` | 调用作者构建的 `Dafny.exe` 验证候选 |
 | `src/dafny_repair/workflow.py` | 三次尝试、候选验证、JSONL 记录 |
 | `src/dafny_repair/cli.py` | 命令行入口 |
-| `tests/` | 完全离线的单元测试 |
+| `src/dafny_repair/batch.py` | 批量调度、筛选、续跑账本、状态映射与超时执行层 |
+| `scripts/run-batch-repair.py` | 批量修复实验 CLI 入口 |
+| `tests/` | 完全离线的单元测试（含 `tests/test_batch.py`） |
 
 ## 3. 忠实复现的行为
 
@@ -181,6 +183,68 @@ python scripts\run-repair.py `
 scripts\run-repair.cmd --source examples\listing-1.2-abs-bug.dfy --lines "10" --model gpt-4o-mini
 ```
 
+### 5.5 批量修复实验
+
+批量脚本读取 `results/dataset/faultloc_repro.csv`，为每个样例解析源文件与可疑行，并通过子进程调用 `scripts/run-repair.py`（不修改 `cli.py` / `RepairWorkflow` 行为），把逐样例状态追加到 `<work-dir>/batch_records.jsonl`。
+
+```bash
+# 只查看计划，不调用模型，也不写账本
+python3 scripts/run-batch-repair.py --dry-run \
+  --source-dir <数据集>/All_Bugs_Code/Code \
+  --faultloc-dir results/faultloc \
+  --work-dir runs/batch-repair
+
+# 按样例名/模型筛选并限量运行（真实模型调用由人工在本地执行）
+python3 scripts/run-batch-repair.py \
+  --source-dir <数据集>/All_Bugs_Code/Code \
+  --faultloc-dir runs \
+  --models gpt-4o-mini \
+  --names abs-bug,many-branches \
+  --limit 2 \
+  --work-dir runs/batch-repair \
+  --sample-timeout 1800
+
+# 中断后继续：默认跳过账本中已存在的 (Name, model_key) 键
+python3 scripts/run-batch-repair.py \
+  --source-dir <数据集>/All_Bugs_Code/Code \
+  --work-dir runs/batch-repair
+
+# 仅重跑上次 status 为 failed/error/timeout 的键
+python3 scripts/run-batch-repair.py \
+  --source-dir <数据集>/All_Bugs_Code/Code \
+  --work-dir runs/batch-repair --retry-failed
+```
+
+常用选项：
+
+| 选项 | 说明 |
+| --- | --- |
+| `--csv` | 故障定位 CSV，默认 `results/dataset/faultloc_repro.csv` |
+| `--source-dir` | `<Name>.dfy` 源文件目录；缺失时非 0 退出并在 stderr 说明 |
+| `--faultloc-dir` | `<Name>.txt` 可疑行目录（优先读取；也兼容 `runs/<Name>/out/<Name>.txt`）；缺失或为空回退 CSV `LocLines`，皆空记 `no_localization` |
+| `--models` | 原论文模型键，逗号分隔或重复传入，默认 `gpt-4o-mini` |
+| `--names` | 样例名筛选，逗号分隔或重复传入 |
+| `--limit` | 筛选后限制样例数量（按 CSV 顺序，0 表示不限制） |
+| `--work-dir` | 批量工作目录，账本为 `<work-dir>/batch_records.jsonl` |
+| `--sample-timeout` | 单样例超时秒数，默认 1800，0 表示不限制；超时终止子进程并继续批次 |
+| `--retry-failed` | 仅重跑账本中状态为 `failed` / `error` / `timeout` 的键 |
+| `--dry-run` | 只打印计划，不调用模型、不写账本 |
+
+批量记录字段固定为：
+`name`、`model_key`、`status`、`exit_code`、`duration`、`suspicious_lines`、`record_path`、`attempts`、`stop_reason`、`stdout_tail`、`stderr_tail`。
+其中 `stdout_tail` / `stderr_tail` 各截断至最多 2000 字符，记录不包含 API Key、Prompt 或模型原始响应。
+
+状态与单样例退出码的对应关系：
+
+| 状态 | 含义 |
+| --- | --- |
+| `repaired` | 找到通过验证的候选（`run-repair` 退出码 0） |
+| `failed` | 三次尝试均未通过验证（退出码 1） |
+| `error` | 参数、环境、模型调用或验证器启动异常（退出码 2 及其他异常退出） |
+| `timeout` | 单样例超过 `--sample-timeout`，子进程被终止，批次继续 |
+| `no_localization` | 可疑行文件与 CSV `LocLines` 均为空，不调用模型 |
+| `source_missing` | `--source-dir/<Name>.dfy` 不存在，记录后继续批次 |
+
 ## 6. 输出与实验记录
 
 每次尝试都会追加一条 JSONL 记录，默认位于：
@@ -205,6 +269,10 @@ runs\repair\<源文件名>\repair_record.jsonl
 - 处理状态和异常信息
 
 记录中不包含 API Key。
+
+批量运行的账本位于 `<work-dir>/batch_records.jsonl`，每个样例（按 `Name` 与 `model_key`）
+追加一条精简记录；它只保存状态与调用元数据，详细尝试记录仍保留在各样例的
+`record_path` 指向的 `repair_record.jsonl` 中。
 
 ## 7. 退出码
 
@@ -239,7 +307,9 @@ python -m unittest discover -s tests -v
 - 三次失败后切换到下一可疑行
 - 模型异常立即终止
 - Dafny 命令、环境变量、返回码和超时
+- 批量运行的成功、三次失败、无定位结果、模型异常、筛选与限量、续跑跳过、超时继续、
+  源文件缺失、记录字段白名单与敏感内容拦截（`tests/test_batch.py`，使用 Mock Provider 与可注入 executor）
 
 ## 9. 当前边界
 
-本次完成的是成员 A 的可独立测试模块。由于当前环境没有 `OPENAI_API_KEY`，也没有启动 LM Studio，真实 GPT-4o mini 或本地模型的最小调用尚未执行。需要由参与者提供原论文模型访问条件后再做 smoke test 和实验记录。成员 B 的定位输出与本模块之间的文件接口已经可用，实际端到端联合测试应在真实模型调用成功后进行。
+本次完成的是成员 A 的可独立测试模块。由于当前环境没有 `OPENAI_API_KEY`，也没有启动 LM Studio，真实 GPT-4o mini 或本地模型的最小调用尚未执行；批量脚本的真实模型调用同样由人工在本地执行。需要由参与者提供原论文模型访问条件后再做 smoke test 和实验记录。成员 B 的定位输出与本模块之间的文件接口已经可用，实际端到端联合测试应在真实模型调用成功后进行。
