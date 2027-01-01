@@ -370,13 +370,16 @@ def summarize_ledger(
         grouped.setdefault(model_key, []).append(record)
 
     summaries: list[ModelSummary] = []
-    for model_key in sorted(grouped):
+    model_keys = sorted(set(grouped) | set(invalid_by_model))
+    for model_key in model_keys:
         stats = _MutableModelStats(
             model_key=model_key,
             counts={status: 0 for status in STATUSES},
             invalid_samples=invalid_by_model.get(model_key, 0),
         )
-        _summarize_model_records(stats, grouped[model_key], base_dir, gt_lines)
+        _summarize_model_records(
+            stats, grouped.get(model_key, []), base_dir, gt_lines
+        )
         summaries.append(
             ModelSummary(
                 model_key=model_key,
