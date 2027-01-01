@@ -1,0 +1,14 @@
+diff --git a/dafny/Source/DafnyDriver/APR/APR.cs b/dafny/Source/DafnyDriver/APR/APR.cs
+--- a/dafny/Source/DafnyDriver/APR/APR.cs
++++ b/dafny/Source/DafnyDriver/APR/APR.cs
+@@ -38,6 +38,10 @@ public class APR {
+     this.OriginalProgram = originalProgram;
+     this.DafnyOptions = dafnyOptions;
+     this.FailMethods = failMethods;
++    if (Environment.GetEnvironmentVariable("APR_FAULT_LOC_OFF") == "1") {
++      Console.WriteLine("[APRepair] APR_FAULT_LOC_OFF=1: skip fault localization and repair.");
++      return;
++    }
+     FaultLocalization = new FaultLocalization(this.OriginalProgram, this.FailMethods, this.DafnyOptions);
+     // [APRepair-local] 设置 APR_REPAIR_OFF=1 时跳过 LLM 补丁生成，只跑验证 + 故障定位。
+     if (Environment.GetEnvironmentVariable("APR_REPAIR_OFF") != "1") {

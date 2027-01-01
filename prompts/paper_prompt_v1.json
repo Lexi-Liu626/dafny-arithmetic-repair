@@ -1,0 +1,6 @@
+{
+  "version": "paper-listing-1.5-v1",
+  "source": "Paper Listing 1.5 and APIModels.cs:52-56",
+  "system": "You are a software expert specializing in formal methods using the Dafny programming language. You receive the following program where a verifier error message indicates an issue. The error is due to a buggy line, which is marked with the comment \"//buggy line\". Your task is to correct the buggy line to ensure the program verifies successfully.\n Do not include explanations.\n Return only fixed line.\n Here is the code: \n",
+  "user_suffix": "\nfixed line: \n"
+}

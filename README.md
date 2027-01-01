@@ -33,7 +33,7 @@
 - [x] 搭建 Dafny 开发与验证环境（Dafny 4.4.0 + Z3 4.12.1，见 `docs/environment-setup.md`）
 - [x] 运行作者提供的原始实现或最小示例（3 个最小样例已验证，见 `examples/`）
 - [x] 梳理并实现故障定位流程（状态计算机制见 `docs/fault-localization-analysis.md`）
-- [ ] 梳理并实现大语言模型修复流程
+- [x] 梳理并实现大语言模型修复流程（原论文四模型、Prompt、响应提取、三次重试与 Dafny 候选验证核心模块及离线测试已完成；真实模型 smoke test 待运行，见 `docs/llm-repair-module.md`）
 - [x] 集成 Dafny 验证器（批量调用接口与超时处理见 `scripts/`）
 - [x] 开展实验并整理结果（DafnyBench 447 个有效真值样例（原始 CSV 448 条）批量定位，见 `docs/fault-loc-results.md`）
 
@@ -84,8 +84,13 @@ dafny-arithmetic-repair/
 │   ├── fault-loc-results.md  # 数据集批量定位实验结果与差异归因
 │   ├── demo-script.md        # 8 分钟演示脚本（含各幕标准输出与翻车预案）
 │   └── license-check.md      # 上游许可核查与引用声明
+├── configs/                  # 原论文模型注册表
+├── prompts/                  # 论文 Listing 1.5 Prompt 模板
+├── src/dafny_repair/         # 成员 A 的 LLM 修复核心模块
+├── tests/                    # 成员 A 离线单元测试
 ├── patches/                  # 对作者原始实现的本地适配补丁
-│   └── 0001-apr-local-adapter.patch
+│   ├── 0001-apr-local-adapter.patch
+│   └── 0002-apr-validation-isolation.patch
 ├── scripts/                  # 环境搭建与运行脚本
 │   ├── lib/                  # 路径解析辅助函数
 │   │   ├── apr-paths.ps1
@@ -93,6 +98,9 @@ dafny-arithmetic-repair/
 │   ├── setup-dafny.ps1       # 一键：下 Z3 → 绕过 Gradle → restore → build
 │   ├── run-dafny.cmd         # Dafny verify；禁用 LLM 修复，但失败时仍可能触发定位
 │   ├── run-faultloc.cmd      # 只跑验证 + 故障定位（跳过 LLM）
+│   ├── run-repair.py         # 成员 A 原论文 LLM 修复入口
+│   ├── run-repair.cmd        # Windows 包装入口
+│   ├── test-member-a.cmd     # 成员 A 离线测试入口
 │   ├── batch-faultloc.ps1    # 数据集批量定位（独立工作目录，可并行）
 │   ├── rebuild-from-runs.ps1 # 从工作目录重建结果表（免重跑）
 │   ├── rerun-stuck.ps1       # 补齐无输出样例（带超时，规避文件名空格）

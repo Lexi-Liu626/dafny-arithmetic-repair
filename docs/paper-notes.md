@@ -62,8 +62,8 @@ The abstract/summary also reports 74.18% repair success for GPT-4o mini, while T
 |---|---|---|
 | Dafny environment | Author-modified Dafny and Z3 | Member B environment and verification baseline documented |
 | Fault localization | Hoare-state reasoning and generated lemmas | Reproduced on `hints_removed`; see `docs/fault-loc-results.md` |
-| LLM patch generation | Prompted candidate line generation | Member A module; not yet shown as end-to-end integrated |
-| Patch validation | Re-run Dafny, up to three attempts per suspicious line | Interface boundary documented; joint integration remains |
+| LLM patch generation | Prompted candidate line generation | Member A core module and offline tests implemented; real-model smoke test pending |
+| Patch validation | Re-run Dafny, up to three attempts per suspicious line | CLI verifier adapter implemented and tested; joint end-to-end run remains |
 | Overall reproduction | Complete localization and repair pipeline | Current evidence supports verification/localization, not full end-to-end repair |
 
 ## Reference
