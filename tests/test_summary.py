@@ -240,6 +240,22 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(model.fault_line_checked, 1)
         self.assertEqual(model.fault_line_modified, 1)
 
+    def test_invalid_only_model_counts_are_not_lost(self) -> None:
+        write_jsonl(
+            self.input_dir / "batch_records.jsonl",
+            [
+                {"name": "invalid-no-status-1", "model_key": "only-invalid"},
+                {"name": "invalid-no-status-2", "model_key": "only-invalid"},
+            ],
+        )
+        report = self.report_for()
+        self.assertEqual([m.model_key for m in report.models], ["only-invalid"])
+        model = report.models[0]
+        self.assertEqual(model.total_records, 0)
+        self.assertEqual(model.counts["repaired"], 0)
+        self.assertEqual(model.invalid_samples, 2)
+        self.assertEqual(report.invalid_samples, 2)
+
     def test_report_omits_sensitive_prompt_and_raw_response_fields(self) -> None:
         record_path = self.record_file("sample-ok", "gpt-4o-mini")
         secret = "sk-test-secret-do-not-output"
