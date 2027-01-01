@@ -34,8 +34,10 @@
 | `src/dafny_repair/workflow.py` | 三次尝试、候选验证、JSONL 记录 |
 | `src/dafny_repair/cli.py` | 命令行入口 |
 | `src/dafny_repair/batch.py` | 批量调度、筛选、续跑账本、状态映射与超时执行层 |
+| `src/dafny_repair/summary.py` | 离线汇总账本与逐样例记录，生成 CSV/Markdown 报告 |
 | `scripts/run-batch-repair.py` | 批量修复实验 CLI 入口 |
-| `tests/` | 完全离线的单元测试（含 `tests/test_batch.py`） |
+| `scripts/summarize-repair.py` | 修复实验指标离线汇总 CLI 入口 |
+| `tests/` | 完全离线的单元测试（含 `tests/test_batch.py`、`tests/test_summary.py`） |
 
 ## 3. 忠实复现的行为
 
@@ -244,6 +246,37 @@ python3 scripts/run-batch-repair.py \
 | `timeout` | 单样例超过 `--sample-timeout`，子进程被终止，批次继续 |
 | `no_localization` | 可疑行文件与 CSV `LocLines` 均为空，不调用模型 |
 | `source_missing` | `--source-dir/<Name>.dfy` 不存在，记录后继续批次 |
+
+### 5.6 修复实验指标汇总（离线）
+
+汇总脚本只读取 `<input-dir>/batch_records.jsonl` 与各记录 `record_path` 指向的 `repair_record.jsonl`，结合 `results/dataset/faultloc_repro.csv` 输出 `repair_summary.csv` 与 `repair_summary.md`。纯标准库、离线执行，不输出 API Key、Prompt 或原始模型响应。
+
+```bash
+python3 scripts/summarize-repair.py \
+  --input-dir runs/batch-repair \
+  --faultloc-csv results/dataset/faultloc_repro.csv \
+  --models gpt-4o-mini \
+  --output-dir runs/batch-repair/summary
+```
+
+常用选项：
+
+| 选项 | 说明 |
+| --- | --- |
+| `--input-dir` | 批量工作目录，默认 `runs/batch-repair`；账本默认为 `<input-dir>/batch_records.jsonl` |
+| `--ledger` | 显式指定账本 JSONL 路径（可选） |
+| `--faultloc-csv` | 故障定位 CSV（含 `Name`/`GtLine`），默认 `results/dataset/faultloc_repro.csv` |
+| `--models` | 模型筛选，逗号分隔或重复传入（不传则汇总全部模型） |
+| `--output-dir` | 输出目录，默认同 `--input-dir`，写入 `repair_summary.csv` 与 `repair_summary.md` |
+| `--output-csv` / `--output-md` | 显式指定 CSV / Markdown 输出路径 |
+
+统计口径与公式（报告内同步写明）：
+
+- 账本按 `(Name, model_key)` 去重，保留最后一条有效记录；状态计数之和等于 `total_records`。
+- `Repair Success Rate = repaired / total_records`，分母为该模型全部有效账本记录数。
+- `成功修复平均尝试次数 = 成功修复记录 attempts 之和 / repaired`。
+- `真实故障行命中率 = fault_line_modified / fault_line_checked`，判定使用成功记录中 `verified` 尝试的 `suspicious_line` 与 CSV `GtLine` 比对；缺少有效 `GtLine` 或成功记录缺失时计入 `fault_line_unavailable`。
+- 异常计数：`missing_records`（应存在的逐样例记录文件缺失）、`corrupt_record_lines`（逐样例 JSONL 损坏行）、`invalid_samples`（账本记录字段/状态无效）、`corrupt_ledger_lines`（账本损坏 JSONL 行）、`invalid_gt_rows`（CSV 无效真值行）。
 
 ## 6. 输出与实验记录
 
