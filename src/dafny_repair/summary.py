@@ -39,6 +39,13 @@ CSV_COLUMNS = (
     "repair_success_rate",
     "repaired_attempts_sum",
     "avg_attempts_repaired",
+    "successful_line_attempts_sum",
+    "successful_line_attempts_checked",
+    "avg_successful_line_attempts",
+    "successful_line_attempt_1",
+    "successful_line_attempt_2",
+    "successful_line_attempt_3",
+    "successful_line_attempt_unavailable",
     "fault_line_checked",
     "fault_line_modified",
     "fault_line_mismatch",
@@ -59,6 +66,12 @@ class ModelSummary:
     model_key: str
     counts: Mapping[str, int]
     repaired_attempts_sum: int
+    successful_line_attempts_sum: int
+    successful_line_attempts_checked: int
+    successful_line_attempt_1: int
+    successful_line_attempt_2: int
+    successful_line_attempt_3: int
+    successful_line_attempt_unavailable: int
     fault_line_checked: int
     fault_line_modified: int
     fault_line_mismatch: int
@@ -86,6 +99,15 @@ class ModelSummary:
         if self.repaired == 0:
             return None
         return self.repaired_attempts_sum / self.repaired
+
+    @property
+    def avg_successful_line_attempts(self) -> float | None:
+        if self.successful_line_attempts_checked == 0:
+            return None
+        return (
+            self.successful_line_attempts_sum
+            / self.successful_line_attempts_checked
+        )
 
     @property
     def fault_line_rate(self) -> float | None:
@@ -271,6 +293,17 @@ def _verified_suspicious_line(attempts: Sequence[dict[str, object]]) -> int | No
     return None
 
 
+def _verified_attempt_number(
+    attempts: Sequence[dict[str, object]],
+) -> int | None:
+    for attempt in attempts:
+        if _is_verified_attempt(attempt):
+            value = _coerce_nonnegative_int(attempt.get("attempt"))
+            if value is not None:
+                return value
+    return None
+
+
 def _resolve_record_path(raw_path: object, input_dir: Path) -> Path | None:
     if not isinstance(raw_path, str):
         return None
@@ -288,6 +321,12 @@ class _MutableModelStats:
     model_key: str
     counts: dict[str, int]
     repaired_attempts_sum: int = 0
+    successful_line_attempts_sum: int = 0
+    successful_line_attempts_checked: int = 0
+    successful_line_attempt_1: int = 0
+    successful_line_attempt_2: int = 0
+    successful_line_attempt_3: int = 0
+    successful_line_attempt_unavailable: int = 0
     fault_line_checked: int = 0
     fault_line_modified: int = 0
     fault_line_mismatch: int = 0
@@ -323,6 +362,22 @@ def _summarize_model_records(
         if attempts is None:
             attempts = len(attempts_list) if attempts_list is not None else 0
         stats.repaired_attempts_sum += attempts
+        successful_attempt = (
+            _verified_attempt_number(attempts_list)
+            if attempts_list is not None
+            else None
+        )
+        if successful_attempt in (1, 2, 3):
+            stats.successful_line_attempts_sum += successful_attempt
+            stats.successful_line_attempts_checked += 1
+            if successful_attempt == 1:
+                stats.successful_line_attempt_1 += 1
+            elif successful_attempt == 2:
+                stats.successful_line_attempt_2 += 1
+            else:
+                stats.successful_line_attempt_3 += 1
+        else:
+            stats.successful_line_attempt_unavailable += 1
         verified_line = (
             _verified_suspicious_line(attempts_list)
             if attempts_list is not None
@@ -385,6 +440,18 @@ def summarize_ledger(
                 model_key=model_key,
                 counts=dict(stats.counts),
                 repaired_attempts_sum=stats.repaired_attempts_sum,
+                successful_line_attempts_sum=(
+                    stats.successful_line_attempts_sum
+                ),
+                successful_line_attempts_checked=(
+                    stats.successful_line_attempts_checked
+                ),
+                successful_line_attempt_1=stats.successful_line_attempt_1,
+                successful_line_attempt_2=stats.successful_line_attempt_2,
+                successful_line_attempt_3=stats.successful_line_attempt_3,
+                successful_line_attempt_unavailable=(
+                    stats.successful_line_attempt_unavailable
+                ),
                 fault_line_checked=stats.fault_line_checked,
                 fault_line_modified=stats.fault_line_modified,
                 fault_line_mismatch=stats.fault_line_mismatch,
@@ -423,6 +490,21 @@ def _csv_row(model: ModelSummary) -> dict[str, str]:
         "repair_success_rate": _format_float(model.repair_success_rate),
         "repaired_attempts_sum": str(model.repaired_attempts_sum),
         "avg_attempts_repaired": _format_float(model.avg_attempts_repaired),
+        "successful_line_attempts_sum": str(
+            model.successful_line_attempts_sum
+        ),
+        "successful_line_attempts_checked": str(
+            model.successful_line_attempts_checked
+        ),
+        "avg_successful_line_attempts": _format_float(
+            model.avg_successful_line_attempts
+        ),
+        "successful_line_attempt_1": str(model.successful_line_attempt_1),
+        "successful_line_attempt_2": str(model.successful_line_attempt_2),
+        "successful_line_attempt_3": str(model.successful_line_attempt_3),
+        "successful_line_attempt_unavailable": str(
+            model.successful_line_attempt_unavailable
+        ),
         "fault_line_checked": str(model.fault_line_checked),
         "fault_line_modified": str(model.fault_line_modified),
         "fault_line_mismatch": str(model.fault_line_mismatch),
@@ -458,15 +540,16 @@ def write_markdown_report(report: SummaryReport, path: str | Path) -> None:
         "## Formulas and denominators（公式与分母）",
         "",
         "- Repair Success Rate = repaired / total_records; denominator = total_records (all valid deduplicated ledger records for the model).",
-        "- Average Attempts (successful repairs) = sum(attempts of repaired records) / repaired; denominator = repaired.",
+        "- Cumulative Attempts (successful repairs) = sum(all attempts recorded for repaired samples) / repaired; denominator = repaired. This counts attempts across every suspicious line, not only the final successful line.",
+        "- Paper-compatible Avg Attempts / Success = sum(verified attempt index of successful line, 1..3) / successful_line_attempts_checked; denominator = repaired samples with a parseable verified attempt. The author result file stores this successful-line index as 0/1/2, corresponding to 1/2/3 attempts.",
         "- Real Fault Line Rate = fault_line_modified / fault_line_checked; denominator = repaired records that have both a verified suspicious_line and a valid CSV GtLine.",
         "- Status counts sum to total_records; ledger records are deduplicated by (Name, model_key), keeping the last valid record.",
         "- Anomalies: missing_records = records expected to have a per-sample file but missing; corrupt_record_lines = malformed per-sample JSONL lines; invalid_samples = ledger records failing schema/status validation; corrupt_ledger_lines = malformed ledger JSONL lines.",
         "",
         "## Per-model metrics",
         "",
-        "| model_key | total | repaired | failed | error | timeout | no_localization | source_missing | success_rate | attempts_sum | avg_attempts | fault_line_checked | fault_line_modified | fault_line_mismatch | fault_line_unavailable | fault_line_rate | missing_records | corrupt_record_lines | invalid_samples |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| model_key | total | repaired | failed | error | timeout | no_localization | source_missing | success_rate | cumulative_attempts_sum | avg_cumulative_attempts | successful_line_attempts_sum | successful_line_attempts_checked | avg_successful_line_attempts | attempt_1_successes | attempt_2_successes | attempt_3_successes | successful_attempt_unavailable | fault_line_checked | fault_line_modified | fault_line_mismatch | fault_line_unavailable | fault_line_rate | missing_records | corrupt_record_lines | invalid_samples |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for model in report.models:
         row = _csv_row(model)
@@ -486,6 +569,13 @@ def write_markdown_report(report: SummaryReport, path: str | Path) -> None:
                     "repair_success_rate",
                     "repaired_attempts_sum",
                     "avg_attempts_repaired",
+                    "successful_line_attempts_sum",
+                    "successful_line_attempts_checked",
+                    "avg_successful_line_attempts",
+                    "successful_line_attempt_1",
+                    "successful_line_attempt_2",
+                    "successful_line_attempt_3",
+                    "successful_line_attempt_unavailable",
                     "fault_line_checked",
                     "fault_line_modified",
                     "fault_line_mismatch",
