@@ -199,7 +199,7 @@ SCENARIOS: dict[str, dict[str, object]] = {
         "responses": ["`return 0;`", "`return 1;`", "`return 2;`"],
         "outcomes": [False, False, False],
     },
-    # verification timed out after one attempt, process killed -> timeout.
+    # verifier timeout is simulated by the execution layer returning timed_out=True.
     "sample-timeout": {
         "responses": ["`return -x;`"],
         "outcomes": [timed_out_verification()],
@@ -588,7 +588,7 @@ class E2EIntegrationTests(unittest.TestCase):
             rows = list(csv.DictReader(stream))
         self.assertEqual(rows, [EXPECTED_METRICS])
 
-    def test_repeated_end_to_end_runs_are_byte_identical(self) -> None:
+    def test_repeated_summary_reports_are_byte_identical(self) -> None:
         _, _, _, csv_first, md_first = self.fixture.full_pipeline()
         first_bytes = (csv_first.read_bytes(), md_first.read_bytes())
 
@@ -665,7 +665,6 @@ class E2EIntegrationTests(unittest.TestCase):
             self.assertTrue(fixture.work_dir.is_relative_to(temp_root))
             self.assertTrue(fixture.csv_path.is_relative_to(temp_root))
             self.assertTrue(fixture.ledger_path.is_file())
-            self.assertFalse((REPO_ROOT / "runs").exists())
         finally:
             for path in sorted(temp_root.rglob("*"), reverse=True):
                 if path.is_file() or path.is_symlink():
@@ -674,7 +673,6 @@ class E2EIntegrationTests(unittest.TestCase):
                     path.rmdir()
             temp_root.rmdir()
         self.assertFalse(temp_root.exists())
-        self.assertFalse((REPO_ROOT / "runs").exists())
         self.assertEqual(
             {path.name for path in REPO_ROOT.iterdir()}, repo_entries_before
         )

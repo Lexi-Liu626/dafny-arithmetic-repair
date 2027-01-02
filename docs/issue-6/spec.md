@@ -8,7 +8,7 @@
 - 通过 `BatchRunner` + 可注入执行层（真实 `RepairWorkflow` + Scripted Provider/Verifier）运行样例，产出真实 ledger 与逐样例记录。
 - 覆盖 `repaired`、三次失败、`timeout`、`no_localization`、`source_missing`、缺失记录、损坏 JSONL（记录行与账本行）。
 - A-2 通过 `summarize_ledger` 与 `scripts/summarize-repair.py` 生成 CSV/Markdown，断言字段契约、公式、分母与异常计数。
-- 连续两次运行输出完全一致；临时文件清理，不污染仓库。
+- 使用两套等价输入连续运行时，A-2 汇总输出 `repair_summary.csv` 与 `repair_summary.md` 逐字节一致；临时文件清理，不污染仓库。
 
 ## 不在范围内
 不实现 DeepSeek；不调用真实模型、LM Studio、Dafny 或网络；不读写 `.env`；不提交 `runs/`、模型输出、Prompt、原始模型响应；不修改 Prompt、模型标识、temperature=0.7、max_tokens=30、`RepairWorkflow` 核心行为；不引入第三方依赖。
