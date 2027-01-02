@@ -33,9 +33,10 @@
 - [x] 搭建 Dafny 开发与验证环境（Dafny 4.4.0 + Z3 4.12.1，见 `docs/environment-setup.md`）
 - [x] 运行作者提供的原始实现或最小示例（3 个最小样例已验证，见 `examples/`）
 - [x] 梳理并实现故障定位流程（状态计算机制见 `docs/fault-localization-analysis.md`）
-- [x] 梳理并实现大语言模型修复流程（原论文四模型、Prompt、响应提取、三次重试与 Dafny 候选验证核心模块及离线测试已完成；真实模型 smoke test 待运行，见 `docs/llm-repair-module.md`）
+- [x] 梳理并实现大语言模型修复流程（原论文四模型、Prompt、响应提取、三次重试与 Dafny 候选验证核心模块、65 项离线测试和 Mistral 7B 真实 smoke test 已完成，见 `docs/llm-repair-module.md`）
 - [x] 集成 Dafny 验证器（批量调用接口与超时处理见 `scripts/`）
-- [x] 开展实验并整理结果（DafnyBench 447 个有效真值样例（原始 CSV 448 条）批量定位，见 `docs/fault-loc-results.md`）
+- [x] 完成故障定位批量实验（DafnyBench 447 个有效真值样例，见 `docs/fault-loc-results.md`）
+- [x] 完成 Mistral 7B `hints_removed` 447 样例全量修复实验（195/447 = 43.62%，见 `docs/repair-experiment-results.md`）
 
 ### 环境与验证基线（Stage 0 / Stage 1 已完成）
 
@@ -69,6 +70,21 @@
 
 机制分析见 [`docs/fault-localization-analysis.md`](docs/fault-localization-analysis.md)，批量实验与差异归因见 [`docs/fault-loc-results.md`](docs/fault-loc-results.md)。
 
+### 修复复现结果（Mistral 7B / `hints_removed`）
+
+使用原论文本地模型 Mistral 7B Instruct v0.2（`Q4_K_M`，LM Studio 4096 上下文）对 447 个有效样例完成候选生成和作者版 Dafny 验证：
+
+| 指标 | 结果 | 论文 Mistral 7B |
+|---|---:|---:|
+| Repair Success Rate | **195 / 447 = 43.62%** | 42.73%（191 / 447） |
+| 论文口径平均尝试次数 | **1.231** | 1.34 |
+| 第 1 / 2 / 3 次成功分布 | 160 / 25 / 10（82.05% / 12.82% / 5.13%） | 表 1 全部模型为 81.09% / 12.93% / 5.99% |
+| 真实故障行命中率 | 176 / 195 = 90.26% | 论文未单列 Mistral 数值 |
+
+当前完成了 Mistral 7B 的完整 `hints_removed` 实验；GPT-4o mini 因 API 无法开通、Llama 3 和 Llemma 7B 因本地权重未准备，未纳入本次全量结果。
+
+正式汇总与实验清单见 [`results/repair/mistral7b-hints-removed/`](results/repair/mistral7b-hints-removed/)，完整分析见 [`docs/repair-experiment-results.md`](docs/repair-experiment-results.md)。
+
 ## 三、仓库目录规划
 
 ```text
@@ -82,6 +98,9 @@ dafny-arithmetic-repair/
 │   ├── verification-interface.md      # 运行与验证接口说明（环境变量、返回码、产物）
 │   ├── fault-localization-analysis.md  # 故障定位机制分析（状态计算 → 蕴含式 → 可疑行）
 │   ├── fault-loc-results.md  # 数据集批量定位实验结果与差异归因
+│   ├── llm-repair-analysis.md  # 成员 A：LLM 修复流程分析
+│   ├── llm-repair-module.md    # 成员 A：模块、运行与指标说明
+│   ├── repair-experiment-results.md  # Mistral 7B 全量修复实验与论文对比
 │   ├── demo-script.md        # 8 分钟演示脚本（含各幕标准输出与翻车预案）
 │   └── license-check.md      # 上游许可核查与引用声明
 ├── configs/                  # 原论文模型注册表
@@ -100,6 +119,8 @@ dafny-arithmetic-repair/
 │   ├── run-faultloc.cmd      # 只跑验证 + 故障定位（跳过 LLM）
 │   ├── run-repair.py         # 成员 A 原论文 LLM 修复入口
 │   ├── run-repair.cmd        # Windows 包装入口
+│   ├── run-batch-repair.py   # A-1 批量修复实验入口
+│   ├── summarize-repair.py   # A-2 修复指标汇总入口
 │   ├── test-member-a.cmd     # 成员 A 离线测试入口
 │   ├── batch-faultloc.ps1    # 数据集批量定位（独立工作目录，可并行）
 │   ├── rebuild-from-runs.ps1 # 从工作目录重建结果表（免重跑）
@@ -119,11 +140,16 @@ dafny-arithmetic-repair/
     │   ├── abs-bug-suspicious-lines.txt   # 可疑行 = 10
     │   ├── abs-bug-check-lemmas.dfy       # 自动生成的 check_i lemma
     │   └── many-branches-suspicious-lines.txt  # 可疑行 = 6（真值 16，错位实证）
-    └── dataset/              # 批量实验产物
-        ├── faultloc_repro.csv        # 448 条原始记录（447 条有效真值样例）
-        ├── faultloc_t20_sensitivity.csv  # `-t 20` 敏感性实验（48 个差异样例）
-        ├── faultloc_stats.md         # 分桶统计与错例摘要
-        └── faultloc_mismatch.csv     # 与作者不一致的样例清单
+    ├── dataset/              # 批量实验产物
+    │   ├── faultloc_repro.csv        # 448 条原始记录（447 条有效真值样例）
+    │   ├── faultloc_t20_sensitivity.csv  # `-t 20` 敏感性实验（48 个差异样例）
+    │   ├── faultloc_stats.md         # 分桶统计与错例摘要
+    │   └── faultloc_mismatch.csv     # 与作者不一致的样例清单
+    └── repair/
+        └── mistral7b-hints-removed/  # Mistral 7B 全量修复实验
+            ├── repair_summary.csv
+            ├── repair_summary.md
+            └── experiment_manifest.json
 ```
 
 以上为当前实际结构与后续规划。作者的完整实现（`dafny/`、`dataset/` 等，共约 4.9 万个文件）不入库，按第五节的上游地址克隆后套用 `patches/` 中的补丁即可复现。

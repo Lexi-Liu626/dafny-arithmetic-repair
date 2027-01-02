@@ -1,0 +1,63 @@
+{
+  "experiment_id": "mistral7b-hints-removed-q4_k_m-2027-01-02",
+  "status": "completed",
+  "model": {
+    "key": "mistral7b",
+    "paper_model_id": "TheBloke/Mistral-7B-Instruct-v0.2-GGUF",
+    "loaded_identifier": "TheBloke/Mistral-7B-Instruct-v0.2-GGUF",
+    "runtime": "LM Studio OpenAI-compatible local server",
+    "quantization": "Q4_K_M"
+  },
+  "inference": {
+    "endpoint": "http://localhost:1234/v1",
+    "context_length": 4096,
+    "gpu_offload": "max",
+    "parallel": 1,
+    "temperature": 0.7,
+    "max_tokens": 30,
+    "max_attempts_per_line": 3,
+    "prompt_version": "paper-listing-1.5-v1"
+  },
+  "dataset": {
+    "subset": "hints_removed",
+    "valid_samples": 447,
+    "excluded_invalid_records": 1,
+    "gt_filter": "GtLine > 0"
+  },
+  "results": {
+    "repaired": 195,
+    "failed": 245,
+    "no_localization": 7,
+    "error": 0,
+    "timeout": 0,
+    "source_missing": 0,
+    "repair_success_rate": 0.436242,
+    "paper_compatible_avg_attempts": 1.230769,
+    "attempt_distribution": {
+      "1": 160,
+      "2": 25,
+      "3": 10
+    },
+    "fault_line_rate": 0.902564,
+    "cumulative_model_attempts": 3243,
+    "cumulative_attempts_for_repaired_samples": 942
+  },
+  "timing": {
+    "cumulative_sample_hours": 2.97,
+    "average_seconds_per_sample": 23.91,
+    "max_seconds_per_sample": 173.2
+  },
+  "artifacts": {
+    "summary_csv": "results/repair/mistral7b-hints-removed/repair_summary.csv",
+    "summary_md": "results/repair/mistral7b-hints-removed/repair_summary.md",
+    "raw_ledger": "runs/full-mistral-447/batch_records.jsonl",
+    "raw_ledger_committed": false
+  },
+  "scope_limitations": [
+    "Only Mistral 7B was run in this full experiment.",
+    "GPT-4o mini was not run because OpenAI API access was unavailable.",
+    "Llama 3 and Llemma 7B were not run because local model weights were not prepared.",
+    "The paper does not report the GGUF quantization used by the authors.",
+    "The paper's ground_truth 2657-mutation benchmark was not run."
+  ]
+}
