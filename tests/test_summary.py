@@ -117,6 +117,13 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(model.counts["repaired"], 1)
         self.assertEqual(model.repair_success_rate, 1.0)
         self.assertEqual(model.avg_attempts_repaired, 1.0)
+        self.assertEqual(model.successful_line_attempts_sum, 1)
+        self.assertEqual(model.successful_line_attempts_checked, 1)
+        self.assertEqual(model.avg_successful_line_attempts, 1.0)
+        self.assertEqual(model.successful_line_attempt_1, 1)
+        self.assertEqual(model.successful_line_attempt_2, 0)
+        self.assertEqual(model.successful_line_attempt_3, 0)
+        self.assertEqual(model.successful_line_attempt_unavailable, 0)
         self.assertEqual(model.fault_line_checked, 1)
         self.assertEqual(model.fault_line_modified, 1)
         self.assertEqual(model.fault_line_rate, 1.0)
@@ -152,6 +159,8 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(model.counts["repaired"], 0)
         self.assertEqual(model.repair_success_rate, 0.0)
         self.assertIsNone(model.avg_attempts_repaired)
+        self.assertIsNone(model.avg_successful_line_attempts)
+        self.assertEqual(model.successful_line_attempts_checked, 0)
         self.assertEqual(model.fault_line_checked, 0)
 
     def test_timeout_is_counted_and_record_is_read(self) -> None:
@@ -200,8 +209,96 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(model.counts["repaired"], 1)
         self.assertEqual(model.missing_records, 1)
         self.assertEqual(model.avg_attempts_repaired, 2.0)
+        self.assertIsNone(model.avg_successful_line_attempts)
+        self.assertEqual(model.successful_line_attempts_checked, 0)
+        self.assertEqual(model.successful_line_attempt_unavailable, 1)
         self.assertEqual(model.fault_line_unavailable, 1)
         self.assertEqual(model.fault_line_checked, 0)
+
+    def test_paper_attempt_metric_uses_final_successful_line(self) -> None:
+        record_path = self.record_file("sample-ok", "gpt-4o-mini")
+        write_jsonl(
+            record_path,
+            [
+                {"suspicious_line": 4, "attempt": 1, "verified": False,
+                 "status": "verification_failed"},
+                {"suspicious_line": 4, "attempt": 2, "verified": False,
+                 "status": "verification_failed"},
+                {"suspicious_line": 4, "attempt": 3, "verified": False,
+                 "status": "verification_failed"},
+                {"suspicious_line": 5, "attempt": 1, "verified": False,
+                 "status": "verification_failed"},
+                {"suspicious_line": 5, "attempt": 2, "verified": True,
+                 "status": "verified"},
+            ],
+        )
+        write_jsonl(
+            self.input_dir / "batch_records.jsonl",
+            [
+                ledger_record(
+                    "sample-ok",
+                    "gpt-4o-mini",
+                    "repaired",
+                    record_path=str(record_path),
+                    attempts=5,
+                    suspicious_lines=[4, 5],
+                )
+            ],
+        )
+        model = self.report_for().models[0]
+
+        # Preserve the existing cumulative-attempt metric.
+        self.assertEqual(model.repaired_attempts_sum, 5)
+        self.assertEqual(model.avg_attempts_repaired, 5.0)
+
+        # Author-compatible metric: only the attempt index of successful line 5.
+        self.assertEqual(model.successful_line_attempts_sum, 2)
+        self.assertEqual(model.successful_line_attempts_checked, 1)
+        self.assertEqual(model.avg_successful_line_attempts, 2.0)
+        self.assertEqual(model.successful_line_attempt_2, 1)
+        self.assertEqual(model.successful_line_attempt_unavailable, 0)
+
+    def test_successful_line_attempt_distribution_counts_1_2_and_3(self) -> None:
+        ledger_rows = []
+        for sample, final_attempt in (
+            ("sample-ok", 1),
+            ("sample-fail", 2),
+            ("sample-timeout", 3),
+        ):
+            record_path = self.record_file(sample, "gpt-4o-mini")
+            attempts = [
+                {
+                    "suspicious_line": 4,
+                    "attempt": number,
+                    "verified": number == final_attempt,
+                    "status": (
+                        "verified"
+                        if number == final_attempt
+                        else "verification_failed"
+                    ),
+                }
+                for number in range(1, final_attempt + 1)
+            ]
+            write_jsonl(record_path, attempts)
+            ledger_rows.append(
+                ledger_record(
+                    sample,
+                    "gpt-4o-mini",
+                    "repaired",
+                    record_path=str(record_path),
+                    attempts=final_attempt,
+                )
+            )
+        write_jsonl(self.input_dir / "batch_records.jsonl", ledger_rows)
+
+        model = self.report_for().models[0]
+        self.assertEqual(model.successful_line_attempts_sum, 6)
+        self.assertEqual(model.successful_line_attempts_checked, 3)
+        self.assertEqual(model.avg_successful_line_attempts, 2.0)
+        self.assertEqual(model.successful_line_attempt_1, 1)
+        self.assertEqual(model.successful_line_attempt_2, 1)
+        self.assertEqual(model.successful_line_attempt_3, 1)
+        self.assertEqual(model.successful_line_attempt_unavailable, 0)
 
     def test_corrupt_record_lines_and_ledger_lines_are_counted(self) -> None:
         record_path = self.record_file("sample-corrupt", "gpt-4o-mini")

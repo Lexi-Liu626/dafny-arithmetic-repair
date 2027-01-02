@@ -116,6 +116,13 @@ EXPECTED_METRICS = {
     "repair_success_rate": "0.500000",
     "repaired_attempts_sum": "7",
     "avg_attempts_repaired": "1.750000",
+    "successful_line_attempts_sum": "5",
+    "successful_line_attempts_checked": "3",
+    "avg_successful_line_attempts": "1.666667",
+    "successful_line_attempt_1": "1",
+    "successful_line_attempt_2": "2",
+    "successful_line_attempt_3": "0",
+    "successful_line_attempt_unavailable": "1",
     "fault_line_checked": "3",
     "fault_line_modified": "2",
     "fault_line_mismatch": "1",
@@ -490,6 +497,12 @@ class E2EIntegrationTests(unittest.TestCase):
         self.assertEqual(model.total_records, 8)
         self.assertEqual(sum(model.counts.values()), model.total_records)
         self.assertEqual(model.repaired_attempts_sum, 7)
+        self.assertEqual(model.successful_line_attempts_sum, 5)
+        self.assertEqual(model.successful_line_attempts_checked, 3)
+        self.assertEqual(model.successful_line_attempt_1, 1)
+        self.assertEqual(model.successful_line_attempt_2, 2)
+        self.assertEqual(model.successful_line_attempt_3, 0)
+        self.assertEqual(model.successful_line_attempt_unavailable, 1)
         self.assertEqual(model.fault_line_checked, 3)
         self.assertEqual(model.fault_line_modified, 2)
         self.assertEqual(model.fault_line_mismatch, 1)
@@ -530,11 +543,17 @@ class E2EIntegrationTests(unittest.TestCase):
             model.repaired_attempts_sum / model.repaired,
         )
         self.assertEqual(
+            model.avg_successful_line_attempts,
+            model.successful_line_attempts_sum
+            / model.successful_line_attempts_checked,
+        )
+        self.assertEqual(
             model.fault_line_rate,
             model.fault_line_modified / model.fault_line_checked,
         )
         self.assertEqual(model.repair_success_rate, 0.5)
         self.assertEqual(model.avg_attempts_repaired, 1.75)
+        self.assertEqual(model.avg_successful_line_attempts, 5 / 3)
 
         markdown = md_out.read_text(encoding="utf-8")
         expected_row = (
@@ -542,7 +561,8 @@ class E2EIntegrationTests(unittest.TestCase):
         )
         expected_markdown_snippets = (
             "Repair Success Rate = repaired / total_records; denominator = total_records",
-            "Average Attempts (successful repairs) = sum(attempts of repaired records) / repaired; denominator = repaired.",
+            "Cumulative Attempts (successful repairs) = sum(all attempts recorded for repaired samples) / repaired; denominator = repaired.",
+            "Paper-compatible Avg Attempts / Success = sum(verified attempt index of successful line, 1..3) / successful_line_attempts_checked; denominator = repaired samples",
             "Real Fault Line Rate = fault_line_modified / fault_line_checked; denominator = repaired records",
             expected_row,
             "- corrupt_ledger_lines: 1",

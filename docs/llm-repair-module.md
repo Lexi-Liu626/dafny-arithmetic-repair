@@ -274,7 +274,8 @@ python3 scripts/summarize-repair.py \
 
 - 账本按 `(Name, model_key)` 去重，保留最后一条有效记录；状态计数之和等于 `total_records`。
 - `Repair Success Rate = repaired / total_records`，分母为该模型全部有效账本记录数。
-- `成功修复平均尝试次数 = 成功修复记录 attempts 之和 / repaired`。
+- `累计尝试次数 repaired_attempts_sum` 与 `avg_attempts_repaired`：汇总成功样例在整个修复过程中累计的所有模型调用，分母为 `repaired`。该值可用于成本/调用量分析，但不能直接与论文表 2 的 `Avg. Attempts / Success` 比较。
+- `论文兼容平均尝试次数 avg_successful_line_attempts = 成功行最终尝试序号之和 / successful_line_attempts_checked`。作者结果文件首行只记录成功行的 0/1/2 次尝试序号（对应 1/2/3 次），本实现读取逐样例记录中 `verified=true` 的 `attempt`。同时输出 `successful_line_attempt_1/2/3` 分布；缺失或无法解析成功行尝试序号的样例计入 `successful_line_attempt_unavailable`。
 - `真实故障行命中率 = fault_line_modified / fault_line_checked`，判定使用成功记录中 `verified` 尝试的 `suspicious_line` 与 CSV `GtLine` 比对；缺少有效 `GtLine` 或成功记录缺失时计入 `fault_line_unavailable`。
 - 异常计数：`missing_records`（应存在的逐样例记录文件缺失）、`corrupt_record_lines`（逐样例 JSONL 损坏行）、`invalid_samples`（账本记录字段/状态无效）、`corrupt_ledger_lines`（账本损坏 JSONL 行）、`invalid_gt_rows`（CSV 无效真值行）。
 
