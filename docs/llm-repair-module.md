@@ -346,4 +346,19 @@ python -m unittest discover -s tests -v
 
 ## 9. 当前边界
 
-本次完成的是成员 A 的可独立测试模块。由于当前环境没有 `OPENAI_API_KEY`，也没有启动 LM Studio，真实 GPT-4o mini 或本地模型的最小调用尚未执行；批量脚本的真实模型调用同样由人工在本地执行。需要由参与者提供原论文模型访问条件后再做 smoke test 和实验记录。成员 B 的定位输出与本模块之间的文件接口已经可用，实际端到端联合测试应在真实模型调用成功后进行。
+成员 A 模块、A-1 批量运行、A-2 汇总和 A-3 离线端到端回归测试均已完成，当前共 65 项离线测试通过。
+
+真实运行已完成：
+
+- Mistral 7B Instruct v0.2 `Q4_K_M` 单样例 smoke test
+- Mistral 7B 在 `hints_removed` 447 个有效样例上的全量修复实验
+- 修复成功率 195/447 = 43.62%，论文兼容平均尝试次数 1.231
+
+见 [`docs/repair-experiment-results.md`](repair-experiment-results.md) 和 `results/repair/mistral7b-hints-removed/`。
+
+尚未运行：
+
+- GPT-4o mini：无法开通 OpenAI API
+- Llama 3、Llemma 7B：尚未准备本地模型权重
+- `ground_truth` 的 2,657 个变异样例
+- DeepSeek：属于后续拓展，不进入本次原始复现
